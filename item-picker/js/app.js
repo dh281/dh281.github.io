@@ -70,7 +70,7 @@ $('weak').onclick = () => { cell.weak = !cell.weak; $('weak').setAttribute('aria
 
 function size() {
   if (!view) return; const s = $('stage').getBoundingClientRect(), wide = innerWidth > 900; if (!s.width || !s.height) return;
-  view.resize(s.width, s.height, wide ? 350 : 0, wide ? 120 : 0, wide ? 0 : 0); if (view.name && !view.follow && !size.done) { view.setView(view.name, true); size.done = true; }
+  view.resize(s.width, s.height, wide ? 350 : 0, wide ? 120 : 0, wide ? 0 : 0); if (!view.follow && !size.done) { view.setView(view.name || 'cell', true); size.done = true; }
 }
 new ResizeObserver(size).observe($('stage')); size(); label();
 let visible = true; new IntersectionObserver(e => visible = e[0].isIntersecting).observe($('hero'));
