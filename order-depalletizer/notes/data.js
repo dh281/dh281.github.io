@@ -10,7 +10,7 @@ window.PROJECT_NOTES = {
     here: 'The customer order sets the pick order. No buffer in between',
     more: 'The pallet is planned first. Its stacking order becomes the pick order, and one conveyor carries that order to a second robot that builds the pallet.',
     role: 'Designer, application expert, technical consultant',
-    did: 'I designed the cell, studied time, reach and return on investment, advised on feasibility, and estimated cost and timeline. The company is not named, and this page is redrawn with my own example layout.'
+    did: 'I designed the cell, studied time, reach and return on investment, advised on feasibility, and estimated cost and timeline.'
   },
 
   me: {
@@ -36,7 +36,7 @@ window.PROJECT_NOTES = {
 
   tech: {
     title: 'Technical data',
-    lead: 'The mark beside each value says where it comes from. Everything marked as example or calculated belongs to this rebuild, not to the original plant.',
+    lead: 'The mark beside each value says where it comes from.',
     parts: [
       { title: 'The cell in numbers', about: 'Equipment and speed', blocks: [
         { kind: 'table', head: ['Value', 'Size'], rows: [
@@ -103,10 +103,10 @@ window.PROJECT_NOTES = {
           { id: 'd', label: 'Gap between beams', min: 14, max: 40, step: 1, value: 30, unit: 'mm' }
         ], result: function (v) {
           var T = v.t + v.r / 1000, f = function (k) { return k * T + 8 * (v.d - 14); }, s = f(2000); if (s > 500) s = Math.max(500, f(1600));
-          return { rows: [['Distance needed', (s / 1000).toFixed(2) + ' m'], ['Distance in this cell', '2.00 m']],
+          return { rows: [['Distance needed', (s / 1000).toFixed(2) + ' m'], ['Distance in this example', '2.00 m']],
             say: s <= 2000 ? 'The light curtain is far enough away.' : 'Too near. Move the light curtain out, or make the robot stop faster.' };
         } },
-        { kind: 'text', text: 'A real cell uses the measured stopping time and the current text of ISO 13855.' }
+        { kind: 'text', text: 'Example values. A real cell uses the measured stopping time and the current text of ISO 13855.' }
       ] },
       { title: 'Why such a big robot for a 28 kg case?', about: 'Tool, distance and speed count, not only the case', blocks: [
         { kind: 'eq', items: [['Wrist torque = (case · offset + tool · offset) · (g + a)', 'The load diagram of a robot shrinks when the weight hangs far from the wrist.']] },
@@ -201,7 +201,7 @@ window.PROJECT_NOTES = {
         Q('Why does the operator stand so far back?', 'The robot must stand still before a person can reach it.', 'With 1 second to stop, the light curtain needs 1.8 m to the nearest point of tool or case. Here it is 2 m, and the operator panel stands outside.'),
         Q('What happens when someone crosses the light curtain?', 'Both robots and the track stop.', 'They start again only after a reset from outside, at a place where the whole cell can be seen.'),
         Q('How do fork trucks and robot stay apart?', 'The pallets fill the lane openings, and light curtains watch them.', 'A pallet may pass the curtain, a person may not. The robot area itself is fenced.'),
-        Q('How fast is it?', 'About 400 cases an hour in the simulation.', 'That is a value of this rebuild. Weight, wrapping and case quality decide the speed of a real cell.'),
+        Q('How fast is it?', 'About 400 cases an hour in the simulation.', 'That value is simulated. Weight, wrapping and case quality decide the speed of a real cell.'),
         Q('What would you improve next?', 'Take two cases at once.', 'When an order needs the same product twice in a row, one trip is enough. The robot is strong enough for it.')
       ] }
     ]

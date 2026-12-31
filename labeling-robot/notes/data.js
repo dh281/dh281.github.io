@@ -42,7 +42,7 @@ window.PROJECT_NOTES = {
 
   tech: {
     title: 'Technical data',
-    lead: 'Real numbers and examples are kept apart. The mark beside each value says where it comes from.',
+    lead: 'The mark beside each value says where it comes from.',
     parts: [
       { title: 'What the cell had to do', about: 'Rate, belt speed, parcel sizes and accuracy', blocks: [
         { kind: 'table', head: ['Requirement', 'Value'], rows: [
@@ -101,7 +101,7 @@ window.PROJECT_NOTES = {
           ['Real move time against the estimate', '18 ms', '7 mm', 'demo'],
           ['All three together', '√(3² + 5² + 7²)', '9 mm', 'calc']
         ] },
-        { kind: 'text', text: 'These are standard deviations. The 2 cm limit is then about 2.2 of them away, so about 97 of 100 labels should land inside it. Three simulated shifts of 15 minutes gave the same 97 of 100. The sensor errors are assumptions, so this is not a measured UPS result.' }
+        { kind: 'text', text: 'These are standard deviations. The 2 cm limit is then about 2.2 of them away, so about 97 of 100 labels should land inside it. Three simulated shifts of 15 minutes gave the same 97 of 100. The sensor errors are example values, and the result is simulated.' }
       ] },
       { title: 'One label, step by step', about: 'The sequence, and what each step waits for', blocks: [
         { kind: 'steps', items: [
@@ -119,7 +119,7 @@ window.PROJECT_NOTES = {
       ] },
       { title: 'Cycle time and close parcels', about: 'Where the two seconds go, and how long a rush the cell can take', blocks: [
         { kind: 'time', total: 2, unit: 's', bars: [['Printer to parcel', 0, 0.86], ['Press and follow', 0.86, 1.00], ['Back to the printer', 1.00, 1.79], ['Take the next label', 1.79, 1.91], ['Time per parcel at 1,800 an hour', 0, 2, true]] },
-        { kind: 'text', text: 'Average times from this simulation, not from the original cell. The arm needs about 1.9 s per label, so it keeps up with one parcel every 2 s. It cannot label two parcels 0.5 s apart one after the other in the same place. It meets the second one further down the belt, and each close pair uses up some of its reach.' },
+        { kind: 'text', text: 'Simulated average times. The arm needs about 1.9 s per label, so it keeps up with one parcel every 2 s. It cannot label two parcels 0.5 s apart one after the other in the same place. It meets the second one further down the belt, and each close pair uses up some of its reach.' },
         { kind: 'calc', title: 'Try it: how many close parcels in a row can the arm label?', inputs: [
           { id: 'g', label: 'Gap between parcels', min: 0.3, max: 2, step: 0.1, value: 0.5, unit: 's' },
           { id: 'v', label: 'Belt speed', min: 600, max: 1400, step: 50, value: 900, unit: 'in/min' },
@@ -150,7 +150,7 @@ window.PROJECT_NOTES = {
         } }
       ] },
       { title: 'Signals between the machines', about: 'An example I/O list for a cell like this', blocks: [
-        { kind: 'text', text: 'Written for this page to show how the parts talk to each other. It is not the original list.' },
+        { kind: 'text', text: 'An example of how the parts talk to each other.' },
         { kind: 'table', noSource: true, head: ['Signal', 'From and to', 'What it is for'], rows: [
           ['Parcel at camera', 'Photo eye to camera', 'Starts the picture and sets time zero'],
           ['Belt position', 'Encoder to controller', 'Turns time into distance. A stop of the belt is seen at once'],

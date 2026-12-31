@@ -12,7 +12,7 @@ const verdict = s => s.worst === 2 ? 'Feasible' : s.worst === 1 ? 'Feasible with
 const legend = () => `<div class="legend">${Object.keys(KIND).map(k => `<span><i class="k-${k}"></i>${KIND[k]}</span>`).join('')}</div>`;
 
 const PAGES = [
-  () => `<h2>${P.title}</h2><blockquote>“${P.ask}”</blockquote><p class="sub">${P.customer}, invented customer</p>
+  () => `<h2>${P.title}</h2><blockquote>“${P.ask}”</blockquote><p class="sub">${P.customer}, sample customer</p>
     <div class="big" style="margin-top:16px"><div><b>${P.need}</b>good parts per hour wanted</div><div><b>${f1(st.design)} s</b>allowed per part, with ${Math.round((1 - P.eff) * 100)}% kept for stops</div></div>
     <p>${P.part}</p><h3>What I would ask before drawing anything</h3><ul>${P.questions.map(q => `<li>${q}</li>`).join('')}</ul>`,
   () => { const mx = Math.max(...st.groups.map(g => g.t1 - g.t0)), slack = st.design - st.cyc; return `<h2>${slack >= 0 ? `${f1(slack)} seconds to spare per part` : `${f1(-slack)} seconds too slow per part`}</h2>

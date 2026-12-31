@@ -36,7 +36,7 @@ window.PROJECT_NOTES = {
 
   tech: {
     title: 'Technical data',
-    lead: 'How the machines work, and the numbers a controls manager looks at. The numbers are examples made for this page, not Amazon data.',
+    lead: 'How the machines work, and the numbers a controls manager looks at. The numbers are simulated examples.',
     parts: [
       { title: 'The machines', about: 'What each one does, and how it fails', blocks: [
         { kind: 'table', noSource: true, head: ['Machine', 'What it does', 'Typical fault', 'What you see'], rows: [

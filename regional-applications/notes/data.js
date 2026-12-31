@@ -34,7 +34,7 @@ window.PROJECT_NOTES = {
 
   tech: {
     title: 'Technical data',
-    lead: 'The four projects are samples with invented customers and parts. The times are calculated by the simulation on this page.',
+    lead: 'Four sample projects, built from my technical knowledge. The times are simulated.',
     parts: [
       { title: 'Four applications side by side', about: 'Simple concept against proposal', blocks: [
         { kind: 'table', noSource: true, head: ['Application', 'Needed', 'Time limit', 'Simple concept', 'Proposal'], rows: [
@@ -136,7 +136,7 @@ window.PROJECT_NOTES = {
       { title: 'After the order', items: [
         Q('What do you hand over?', 'Layout, cycle, robot choice and open risks.', 'The risks matter most. What stays unsaid here comes back during installation.'),
         Q('Who is responsible if the rate is missed?', 'That must be in the quote.', 'Rate, with which parts, over which time, and what is not included. A clear page here saves a long argument later.'),
-        Q('Are these real customer projects?', 'No, they are samples.', 'Customers, parts and rates are invented. The steps are the ones of my job: time study, reach study, simulation, feasibility.', 1)
+        Q('How were these four projects made?', 'As samples, from my own technical knowledge.', 'The steps are the ones of my job: time study, reach study, simulation, feasibility. The numbers are simulated.', 1)
       ] }
     ]
   }

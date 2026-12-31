@@ -33,7 +33,7 @@ window.PROJECT_NOTES = {
 
   tech: {
     title: 'Technical data',
-    lead: 'The navigation knowledge is mine from the real robot. All sizes and results belong to the redesign on this page.',
+    lead: 'The navigation knowledge is mine from the real robot. Sizes and results are simulated.',
     parts: [
       { title: 'Three ways to find the way', about: 'Which one fits which site', blocks: [
         { kind: 'table', noSource: true, head: ['Question', 'Codes on the floor', 'Magnetic strip', 'Lidar'], rows: [
@@ -146,7 +146,7 @@ window.PROJECT_NOTES = {
         Q('What did you do?', 'Developer, demo support, customer contact and portfolio expert.', 'I developed on a mobile robot, supported its demos and explained it to customers.', 1),
         Q('What should a demo show first?', 'What the robot does when someone walks in front of it.', 'Safety is the first worry in any building with people. After that come route and load.'),
         Q('How do you advise on the right robot?', 'Start with the load and the route, not the robot.', 'What is moved, how often, how far, past whom? Often this already decides the navigation.'),
-        Q('Is the hall on this page a real one?', 'No. It is my own redesign.', 'I took the idea of floor codes and added palletizing arms that need a steady supply of pallets.', 1)
+        Q('Where does the hall on this page come from?', 'It is my own redesign, simulated.', 'I took the idea of floor codes and added palletizing arms that need a steady supply of pallets.', 1)
       ] }
     ]
   }

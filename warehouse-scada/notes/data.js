@@ -12,7 +12,7 @@ window.PROJECT_NOTES = {
     here: 'The system follows the parcel flow to the first cause and names the next step',
     more: 'Restart stays locked until a technician reports the area clear. If the connection is cut, the site works on and sends the missing values later.',
     role: 'Managed the controls teams of ten sort centers, Amazon',
-    did: 'Control engineers and technicians in Boston and Canada. This page is my own simulation, not the system used there.'
+    did: 'Control engineers and technicians in Boston and Canada. This page is my own simulation.'
   },
 
   me: {
@@ -138,7 +138,7 @@ window.PROJECT_NOTES = {
     groups: [
       { title: 'The project', items: [
         Q('What does this system do?', 'It lets one operator watch ten sort centers and act on the first cause.', 'It collects values from the controllers, shows them, stores them, raises alarms and sends tickets to maintenance.'),
-        Q('What is real here, and what is a demo?', 'The experience is real. The system on this page is a simulation.', 'I managed the controls teams of ten Amazon sort centers. Layout, numbers and screens here are my own examples.', 1),
+        Q('How was this system made?', 'Rebuilt from my own technical knowledge.', 'I managed the controls teams of ten Amazon sort centers. Layout, numbers and screens here are simulated.', 1),
         Q('Which equipment did the real sites have?', 'Crossbelt sorters, singulators, matrix singulators and other sorters.', 'About 4 to 5 control engineers and technicians per site looked after it.', 1),
         Q('What is different from a usual SCADA screen?', 'It shows one cause instead of a list of consequences.', 'It also locks the restart until the area is clear, and marks old values as old.'),
         Q('Why simulate every parcel instead of playing an animation?', 'So that causes and effects are not scripted.', 'A dirty scanner fills the coding lane, that causes extra laps, and those fill the sorter. Nobody typed in that order.'),

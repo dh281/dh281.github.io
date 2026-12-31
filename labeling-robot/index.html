@@ -43,7 +43,7 @@
     <p class="lead">Every parcel already has a shipping label with a name and a ZIP code. At belt speed that is too much to read. So the robot adds a second label with one color and one number, like RED 2 or YEL 1, and the next person sorts by that alone.</p>
     <figure class="pic"><div class="frame" data-pic="sort"><canvas role="img" aria-label="Parcels ride along a belt in a parcel hub and slide down to the sorting place that matches their color label"></canvas><button class="hold" type="button">Pause</button></div>
       <div class="bins" role="group" aria-label="Sort the parcel"><button type="button" data-bin="0" style="--c:#c83524;--k:#fff">RED 2<small hidden>ZIP 1 or 2</small></button><button type="button" data-bin="1" style="--c:#f0b81e;--k:#182022">YEL 1<small hidden>ZIP 3 or 4</small></button><button type="button" data-bin="2" style="--c:#23804a;--k:#fff">GRN 3<small hidden>ZIP 5 or 6</small></button><button type="button" data-bin="3" style="--c:#8a5a3a;--k:#fff">BRN 4<small hidden>ZIP 7 to 9</small></button><button type="button" data-bin="4" style="--c:#20242a;--k:#fff">NOREAD<small hidden>No ZIP</small></button></div>
-      <div class="work"><div class="set lite" role="group" aria-label="What is on the parcel"><button type="button" data-sort="color" aria-pressed="true">With color label</button><button type="button" data-sort="zip" aria-pressed="false">Shipping label only</button></div><output id="sortOut"></output></div><figcaption>Try both ways and compare your own times. The ZIP numbers and their colors are invented.</figcaption></figure>
+      <div class="work"><div class="set lite" role="group" aria-label="What is on the parcel"><button type="button" data-sort="color" aria-pressed="true">With color label</button><button type="button" data-sort="zip" aria-pressed="false">Shipping label only</button></div><output id="sortOut"></output></div><figcaption>Try both ways and compare your own times. Example ZIP numbers and colors.</figcaption></figure>
   </section>
   <section class="part">
     <h2>No two parcels are alike</h2>
@@ -85,12 +85,12 @@
     <h2>From the first unit to 40</h2>
     <p class="lead">Alpha and beta units ran first, as a pilot in a working hub. Then came the rollout. Move the slider and watch the hall fill up.</p>
     <figure class="pic"><div class="frame" data-pic="roll"><canvas role="img" aria-label="A large parcel hub seen from above. Forty labeling robots stand at their own belts and feed the sorting lines"></canvas><button class="hold" type="button">Pause</button></div>
-      <div class="knobs"><label class="knob"><span>Units installed <output id="oRoll" aria-live="off"></output></span><input id="iRoll" type="range" min="0" max="40" step="1" value="0"></label></div><figcaption>The hall and its layout are invented, and all 40 units are drawn in one place.</figcaption></figure>
+      <div class="knobs"><label class="knob"><span>Units installed <output id="oRoll" aria-live="off"></output></span><input id="iRoll" type="range" min="0" max="40" step="1" value="0"></label></div><figcaption>A simulated hall, with all 40 units drawn in one place.</figcaption></figure>
   </section>
   <section class="part">
     <h2>The plan: one question at a time</h2>
     <p class="lead">Every step answers one question, and the next step starts only when the answer is yes. That keeps mistakes small, because 40 units repeat whatever the first one got wrong.</p>
-    <p class="sample">Sample plan, written for this page. It is not the original UPS plan.</p>
+    <p class="sample">Sample plan.</p>
     <figure class="pic"><div class="frame" data-pic="plan"><canvas role="img" aria-label="A robot cell takes shape in six steps: parcels are measured, the layout is drawn on the floor, the alpha unit runs, the beta unit runs, the design is frozen, and more cells follow in waves"></canvas><button class="hold" type="button">Pause</button></div>
       <div class="steps" role="group" aria-label="Steps of the plan"><button type="button" data-step="0" aria-pressed="true">Measure</button><button type="button" data-step="1" aria-pressed="false">Layout</button><button type="button" data-step="2" aria-pressed="false">Alpha unit</button><button type="button" data-step="3" aria-pressed="false">Beta unit</button><button type="button" data-step="4" aria-pressed="false">Freeze</button><button type="button" data-step="5" aria-pressed="false">Rollout</button></div>
       <div class="duo"><div><h3 id="planQ"></h3><p id="planDo"></p></div><div><h3>Go on when</h3><p id="planGo"></p></div></div>
@@ -111,7 +111,7 @@
   <section class="part">
     <h2>A day at the cell</h2>
     <p class="lead">Most of the day nobody needs to touch it. The design work is in the other minutes: a new label roll, a parcel the robot should not label, someone who has to go in.</p>
-    <p class="sample">Sample routine, written for this page. It is not an original UPS procedure.</p>
+    <p class="sample">Sample routine.</p>
     <figure class="pic"><div class="frame" data-pic="day"><canvas role="img" aria-label="The labeling cell during a day: start, normal running, a label roll change, a mesh sack left for a person, someone entering through the gate, and the restart"></canvas><button class="hold" type="button">Pause</button></div>
       <div class="steps" role="group" aria-label="Moments of the day"><button type="button" data-day="0" aria-pressed="true">Start</button><button type="button" data-day="1" aria-pressed="false">Running</button><button type="button" data-day="2" aria-pressed="false">New label roll</button><button type="button" data-day="3" aria-pressed="false">Left for a person</button><button type="button" data-day="4" aria-pressed="false">Someone goes in</button><button type="button" data-day="5" aria-pressed="false">Restart</button></div>
       <div class="hmi"><i id="lamp"></i><b id="dayState"></b><span>Labeled <b id="nRobot">0</b></span><span>By hand <b id="nHand">0</b></span></div>
@@ -128,7 +128,7 @@
   </section>
 </main>
 <div id="project-notes"></div>
-<footer><p class="note">This is a new simulation of a project I worked on at UPS. Everything on this page is redrawn, and nothing here is original footage, code or data. Sizes, delays and errors in the pictures are illustrative. In the technical data, the mark beside each value says whether it comes from the real project.</p></footer>
+<footer><p class="note">Rebuilt from my own technical knowledge of a project I worked on at UPS. Sizes, delays and errors in the pictures are simulated. In the technical data, the mark beside each value says where it comes from.</p></footer>
 <script src="notes/data.js"></script><script src="notes/section.js"></script>
 <script type="module" src="js/story.js"></script>
 <script type="module" src="js/plan.js"></script>

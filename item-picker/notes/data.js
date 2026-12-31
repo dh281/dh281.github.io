@@ -34,9 +34,9 @@ window.PROJECT_NOTES = {
 
   tech: {
     title: 'Technical data',
-    lead: 'The mark beside each value says where it comes from. The simulation is my rebuild, not the original software.',
+    lead: 'The mark beside each value says where it comes from. The simulation is rebuilt from my own technical knowledge.',
     parts: [
-      { title: 'The cell in numbers', about: 'What is real, and what the rebuild measures', blocks: [
+      { title: 'The cell in numbers', about: 'The original cell and my simulation', blocks: [
         { kind: 'table', head: ['Value', 'Size'], rows: [
           ['Success rate', '99.7%', 'real'],
           ['Vision', 'Pretrained on common objects, recognizes shapes', 'real'],

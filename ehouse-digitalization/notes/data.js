@@ -34,7 +34,7 @@ window.PROJECT_NOTES = {
 
   tech: {
     title: 'Technical data',
-    lead: 'The house on this page is an example with invented ratings. Voltages and rules follow the real regions. The mark beside each value says where it comes from.',
+    lead: 'An example house with simulated values. Voltages and rules follow the real regions. The mark beside each value says where it comes from.',
     parts: [
       { title: 'What is inside', about: 'From the utility to the motor', blocks: [
         { kind: 'table', noSource: true, head: ['Part', 'What it does', 'If it fails'], rows: [
