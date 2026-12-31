@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regional Robotics Applications</title><meta property="og:type" content="website"><meta property="og:title" content="Regional Robotics Applications"><meta property="og:description" content="From customer request to purchase order: four sample projects with invented customers. Change the robot and see at once if the concept still works."><meta property="og:url" content="https://dh281.github.io/regional-applications/"><meta property="og:image" content="https://dh281.github.io/media/og-regional-applications.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Four sample robot projects, from the customer request to the handover, with a live time study, reach study and simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/OrbitControls.js":"./vendor/OrbitControls.js","three/addons/RoomEnvironment.js":"./vendor/RoomEnvironment.js","three/addons/RoundedBoxGeometry.js":"./vendor/RoundedBoxGeometry.js"}}</script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Regional Robotics Applications</h1>
+    <p><strong>From customer request to purchase order.</strong> I held the regional application portfolio for the South East. Pick a sample project, change the concept, and see whether it still works.</p>
+  </div>
+  <nav aria-label="Page sections"><a href="../" class="home">All my projects</a><a href="#role">The role</a><a href="#compare">All four projects</a><a href="#project-notes">Questions and answers</a><a href="#numbers">About the numbers</a></nav>
+</header>
+
+<main>
+<section id="studio" aria-label="Project studio">
+  <div class="tabs" role="tablist" aria-label="Sample projects" id="tabs"></div>
+  <div class="work">
+    <div class="left">
+      <div class="stage" id="stage">
+        <div class="cap"><strong id="capG"></strong><span id="capN"></span></div>
+        <div class="tag" id="verdict" role="status"></div>
+        <p class="nogl" id="nogl" hidden>The 3D view needs WebGL, which this browser has turned off. All studies on this page still work.</p>
+        <div class="views" id="views" role="group" aria-label="Camera views" hidden></div>
+        <div class="key" id="key" hidden></div>
+        <div class="wait" aria-hidden="true">Loading the plant</div>
+      </div>
+      <div class="bar">
+        <button id="play" type="button">Pause</button>
+        <div class="time">
+          <div class="gantt" id="gantt"></div>
+          <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position in the cycle">
+        </div>
+        <label class="spd">Speed <select id="speed"><option value="1">1x</option><option value="3">3x</option><option value="8">8x</option></select></label>
+      </div>
+      <form class="conf" id="conf" onsubmit="return false">
+        <fieldset><legend>Concept</legend><div class="seg" id="fConcept"></div></fieldset>
+        <fieldset><legend>Robot size</legend><div class="seg" id="fSize"></div></fieldset>
+        <fieldset><legend><label for="dx">Robot position <output id="dxo"></output></label></legend><input type="range" id="dx" min="-25" max="25" step="5"></fieldset>
+        <button type="button" id="reset">Back to my proposal</button>
+      </form>
+    </div>
+    <aside class="panel">
+      <ol class="steps" id="steps"></ol>
+      <div id="body" class="pbody" tabindex="-1"></div>
+      <div class="pn"><button type="button" id="prev">Back</button><button type="button" id="next" class="go">Next</button></div>
+    </aside>
+  </div>
+</section>
+
+<div id="project-intro"></div>
+
+<section id="role" class="band">
+  <h2>I took each project from the first request to the handover</h2>
+  <div class="split">
+    <div class="mine">
+      <h3>Before the order: find the right concept</h3>
+      <ol>
+        <li><b>Take the request</b>Find out what the customer needs, and what nobody has written down yet.</li>
+        <li><b>Time study</b>Break the cycle into single moves and compare it with the requested rate.</li>
+        <li><b>Reach study</b>Choose the robot size and position so that every point is reached at the right angle.</li>
+        <li><b>Simulation</b>Show the cell running, for the customer and for our own check.</li>
+        <li><b>Feasibility and proposal</b>Say yes, no, or yes with conditions. Show what the technology can do for this customer.</li>
+      </ol>
+    </div>
+    <div class="po"><span>Purchase order</span></div>
+    <div class="theirs">
+      <h3>At the order: hand over a complete design</h3>
+      <ol>
+        <li><b>Layout</b>The cell as simulated, with every reach point checked.</li>
+        <li><b>Cycle</b>The time study, move by move, against the requested rate.</li>
+        <li><b>Robot choice</b>Size, position and tool concept, with the reasons.</li>
+        <li><b>Open risks</b>Each risk with the test that settles it.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="compare" class="band">
+  <h2>Four processes, one way of working</h2>
+  <p class="lead">Each project starts with the simpler concept. The study shows why the proposal is a different one.</p>
+  <div class="cmp" id="cmp"></div>
+</section>
+
+<div id="project-notes"></div>
+
+<section id="numbers" class="band ink">
+  <h2>About the numbers</h2>
+  <div class="cols">
+    <p>These are sample projects made for this page. The customers, parts, rates and robots are invented. Nothing here is a result, drawing or figure from a real customer project.</p>
+    <p>Cycle times, reach and clearance are calculated live in your browser from joint speeds, arm lengths and process times. The shift result is simulated 60 times with random short stops, on average one every 35 minutes.</p>
+    <p>The clearance check covers the arm, not the tool or the held part. The front of the safety fence is left out for the view. A real project would confirm everything in the robot maker's own software and with a trial.</p>
+  </div>
+</section>
+</main>
+<script src="notes/data.js"></script><script src="notes/section.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

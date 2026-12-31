@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Undercurrent robot fleet</title><meta property="og:type" content="website"><meta property="og:title" content="Undercurrent, a fleet under the racks"><meta property="og:description" content="Low robots drive under racks, read codes on the floor and bring the goods to people."><meta property="og:url" content="https://dh281.github.io/robot-fleet/"><meta property="og:image" content="https://dh281.github.io/media/og-robot-fleet.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="A working simulation of a production hall: mobile robots follow codes on the floor and carry pallets between unloading robots, a packing line, stacking robots and the docks.">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/orbit":"./vendor/OrbitControls.js","three/roundedbox":"./vendor/RoundedBoxGeometry.js","app/kit":"./kit/kit.js","app/engine":"./js/engine.js","app/nav":"./js/nav.js","app/cells":"./js/cells.js","app/building":"./js/building.js","app/scene":"./js/scene.js","app/fleet_size":"./js/fleet_size.js"}}</script>
+</head>
+<body>
+<section class="hero" aria-label="Live simulation of the robot fleet">
+  <div id="stage" role="img" aria-label="Low white robots carry pallets between docks, robot arms that unload and stack boxes, and a wrapper"></div>
+  <div class="head"><h1>Undercurrent</h1><p>Mobile robots follow codes on the floor and keep four robot arms supplied with pallets. Tap a robot or any square of the floor.</p></div>
+  <aside aria-label="Selected robot or square">
+    <div id="cardBot">
+      <div class="row"><h2 id="bName">Robot 1</h2><span id="bState"></span></div>
+      <p id="bJob" class="job"></p>
+      <canvas id="belly" width="560" height="360" role="img" aria-label="What the camera under the robot sees"></canvas>
+      <p id="bRead" class="read"></p>
+      <div class="bat"><span>Battery</span><i><b id="bBat"></b></i><span id="bPct"></span></div>
+      <div class="row btns"><button id="ride" type="button" aria-pressed="false">Ride along</button><button id="block" type="button">Block it for 8 s</button></div>
+    </div>
+    <div id="cardCell" hidden>
+      <div class="row"><h2 id="cName">Square</h2><button id="cBack" type="button" class="link">Back to robot</button></div>
+      <p id="cText"></p><ol id="cLine"></ol>
+      <button id="cClose" type="button">Close this square</button>
+    </div>
+  </aside>
+  <div class="bar">
+    <button id="play" type="button">Pause</button>
+    <button id="walk" type="button" class="hot">Send a person across</button>
+    <div class="set" role="group" aria-label="View"><button data-v="floor" aria-pressed="true">Floor</button><button data-v="cell" aria-pressed="false">Robot arms</button><button data-v="wrap" aria-pressed="false">Wrapper</button><button data-v="dock" aria-pressed="false">Docks</button><button data-v="top" aria-pressed="false">From above</button></div>
+    <label class="many" for="many"><span>Robots <output id="manyOut">8</output></span><input id="many" type="range" min="1" max="12" step="1" value="8"></label>
+    <p id="say" role="status"></p>
+  </div>
+</section>
+
+<div id="project-intro"></div>
+
+<section class="band dark facts" aria-label="Live numbers"><div><b id="nDone">0</b><span>boxes stacked since you opened this</span></div><div><b id="nRate">0</b><span>boxes per hour at the current pace</span></div><div><b id="nMove">0</b><span>of the arms' time spent moving boxes</span></div><div><b id="nMeet">0</b><span>times two robots shared a square</span></div></section>
+
+<section class="band">
+  <h2>One robot empties pallets, another one needs them</h2>
+  <p class="wide">The arms on the left take boxes off mixed pallets. The arms on the right stack packed goods on empty ones. The mobile robots close the loop, so an empty pallet goes straight to where it is needed next.</p>
+  <ol class="loop"><li><svg viewBox="0 0 120 80"><use href="#pal"/><use href="#mix"/><path d="M6 12v60M6 12h20" class="l"/></svg><b>Goods in</b>A full pallet rolls in from the truck. A robot slides under it.</li><li><svg viewBox="0 0 120 80"><use href="#pal"/><use href="#two"/><path d="M60 4v14M44 18h32v8H44z" class="a"/></svg><b>Unload</b>A 3D camera finds each box. The arm puts it on the conveyor.</li><li><svg viewBox="0 0 120 80"><use href="#pal"/><path d="M36 42h44M70 32l12 10-12 10" class="a"/></svg><b>Carry the empty</b>The empty pallet goes to the stacking arm, or waits in the buffer.</li><li><svg viewBox="0 0 120 80"><use href="#pal"/><use href="#neat"/><path d="M60 0v10M44 6h32v6H44z" class="a"/></svg><b>Stack</b>Packed boxes come off the line and fill the pallet again.</li><li><svg viewBox="0 0 120 80"><use href="#pal"/><use href="#neat"/><path d="M24 16h72M24 28h72M24 40h72M24 52h72" class="f"/></svg><b>Wrap and ship</b>The robot waits in the wrapper with its load, then brings it to the truck.</li></ol>
+  <svg width="0" height="0" aria-hidden="true"><g id="pal"><path d="M24 62h72v4H24zM24 72h72v3H24zM26 66h10v6H26zM55 66h10v6H55zM84 66h10v6H84z" fill="#a87f4b"/></g><g id="mix"><path d="M28 40h26v22H28z" fill="#c79a63"/><path d="M56 46h36v16H56z" fill="#b98852"/><path d="M34 20h30v20H34z" fill="#d6b07c"/><path d="M66 26h22v20H66z" fill="#c79a63"/></g><g id="two"><path d="M28 40h26v22H28z" fill="#c79a63"/><path d="M56 46h36v16H56z" fill="#b98852"/></g><g id="neat"><path d="M28 45h31v17H28zM61 45h31v17H61zM28 28h31v16H28zM61 28h31v16H61zM28 11h31v16H28zM61 11h31v16H61z" fill="#dcd9d1"/><path d="M28 57h31v5H28zM61 57h31v5H61zM28 39h31v5H28zM61 39h31v5H61zM28 22h31v5H28zM61 22h31v5H61z" fill="#1f6f7c"/></g></svg>
+</section>
+
+<section class="band">
+  <div class="split"><div><h2>One lift, four moves</h2><p>The pallet waits on a stand with open ends. Empty, a robot takes the short way under the buffer. Loaded, it has to drive around it.</p>
+    <ol class="steps" id="steps"><li><button type="button" aria-pressed="true"><b>Drive under</b>The robot fits below the pallet, so it needs no forks and little room to turn.</button></li><li><button type="button" aria-pressed="false"><b>Read the code</b>A camera in the belly finds the code on the floor and centres the robot below the pallet.</button></li><li><button type="button" aria-pressed="false"><b>Lift</b>A plate raises the pallet a few centimetres off the stand.</button></li><li><button type="button" aria-pressed="false"><b>Turn below it</b>The robot turns, the pallet does not. So its corners never swing into the next pallet.</button></li></ol></div>
+  <svg id="cut" data-step="0" viewBox="0 0 640 560" role="img" aria-label="Side view of a robot under a pallet on a stand">
+    <rect width="640" height="560" fill="#e9ded6"/><rect y="452" width="640" height="108" fill="#6d6c6a"/><path d="M0 452h640" stroke="#55544f" stroke-width="4"/>
+    <g fill="#fff"><rect x="296" y="452" width="48" height="9"/><rect x="56" y="452" width="48" height="9"/><rect x="536" y="452" width="48" height="9"/></g><g fill="#1c1210"><path d="M300 454h8v7h-8zM312 454h4v7h-4zM322 454h10v7h-10zM60 454h8v7h-8zM76 454h10v7h-10zM540 454h8v7h-8zM556 454h4v7h-4z"/></g>
+    <text x="320" y="492" text-anchor="middle" fill="#fff">floor code</text>
+    <g class="bot"><path class="beam" d="M308 440L290 452h60L332 440z" fill="#a9e4ff"/><g class="plate"><rect x="308" y="376" width="24" height="56" fill="#77808c"/><rect x="262" y="370" width="116" height="9" rx="4" fill="#26282e"/></g><g class="turn"><rect x="212" y="396" width="216" height="40" rx="12" fill="#26282e"/><rect x="216" y="382" width="208" height="26" rx="10" fill="#fff"/><rect x="418" y="394" width="9" height="16" rx="3" fill="#2f9fd0"/><circle cx="256" cy="438" r="14" fill="#1c1210"/><circle cx="384" cy="438" r="14" fill="#1c1210"/></g><rect x="306" y="430" width="28" height="12" rx="3" fill="#1c1210"/></g>
+    <g fill="#4a5560"><path d="M138 340h16v112h-16zM486 340h16v112h-16zM126 446h40v6h-40zM474 446h40v6h-40zM138 340h40v12h-40zM462 340h40v12h-40z"/></g><g fill="#f2bf2c"><path d="M132 300h14v44h-14zM494 300h14v44h-14z"/></g>
+    <g class="rack"><g fill="#b98f58"><path d="M152 300h336v11H152zM152 329h336v11H152z"/><path d="M156 311h52v18h-52zM294 311h52v18h-52zM432 311h52v18h-52z" fill="#94703f"/></g>
+      <g><path d="M160 214h154v86H160zM326 214h154v86H326zM160 126h154v86H160zM326 126h154v86H326zM160 38h154v86H160zM326 38h154v86H326z" fill="#eceae4"/><path d="M160 276h154v24H160zM326 276h154v24H326zM160 188h154v24H160zM326 188h154v24H326zM160 100h154v24H160zM326 100h154v24H326z" fill="#1f6f7c"/><path d="M294 214h20v86h-20zM460 214h20v86h-20zM294 126h20v86h-20zM460 126h20v86h-20zM294 38h20v86h-20zM460 38h20v86h-20z" fill="#0000001a"/><path d="M226 230h50v26h-50zM392 230h50v26h-50zM226 142h50v26h-50zM392 142h50v26h-50zM226 54h50v26h-50zM392 54h50v26h-50z" fill="#fff"/></g></g>
+    <g class="spin" fill="none" stroke="#1c1210" stroke-width="4"><path d="M232 520a88 16 0 0 0 176 0"/><path d="M398 530l10-11 11 10"/></g>
+    <g class="gap"><path d="M520 328v12M512 328h16" stroke="#1c1210" stroke-width="3"/><text x="526" y="322" fill="#1c1210">off the stand</text></g>
+  </svg></div>
+</section>
+
+<section class="band red">
+  <h2>The floor is the map</h2>
+  <p class="wide">Between two codes a robot that follows floor codes only counts its wheel turns, and wheels slip. Every code tells it exactly where it is. Spread the codes out and watch it wander off the line.</p>
+  <canvas id="drift" height="330" role="img" aria-label="The path of a robot over 60 metres, compared with the painted line"></canvas>
+  <div class="ctl"><label for="gap"><span>One code every <output id="gapOut">1.4 m</output></span><input id="gap" type="range" min="0" max="7" value="0"></label><p id="driftSay"></p></div>
+  <small>Simulated. The sideways error is drawn many times larger than life. Slip and the 25 mm limit are example values.</small>
+</section>
+
+<section class="band">
+  <h2>Three ways to find the way</h2>
+  <div class="ways"><div><svg viewBox="0 0 300 130" role="img" aria-label="Codes in a grid"><rect width="300" height="130" rx="8" fill="#8f8e8a"/><g id="grid"></g><path d="M45 100V65H165V30h90" fill="none" stroke="#0a6fe8" stroke-width="5"/><rect x="238" y="16" width="38" height="28" rx="6" fill="#fff"/></svg><h3>Codes on the floor</h3><p class="mine">Used here</p><p>Every square has an address. A new route is only software.</p></div>
+  <div><svg viewBox="0 0 300 130" role="img" aria-label="A magnetic strip"><rect width="300" height="130" rx="8" fill="#8f8e8a"/><path d="M20 100h60q30 0 30-30t30-30h140" fill="none" stroke="#1c1210" stroke-width="10"/><rect x="176" y="26" width="38" height="28" rx="6" fill="#fff"/></svg><h3>Magnetic strip</h3><p>Simple and tough, but the route is fixed to the floor.</p></div>
+  <div><svg viewBox="0 0 300 130" role="img" aria-label="Lidar beams reaching the walls"><rect width="300" height="130" rx="8" fill="#8f8e8a"/><path d="M150 72L12 20M150 72L12 96M150 72L80 12M150 72L150 12M150 72L222 12M150 72L288 34M150 72L230 88M150 72L288 118M150 72L96 118" stroke="#d9301f" stroke-width="2"/><path d="M8 8h284v112H8z" fill="none" stroke="#1c1210" stroke-width="6"/><rect x="230" y="70" width="34" height="34" fill="#22345a"/><rect x="131" y="58" width="38" height="28" rx="6" fill="#fff"/></svg><h3>Lidar</h3><p>A laser compares the walls with a map. Nothing on the floor.</p></div></div>
+</section>
+
+<section class="band">
+  <h2>Order matters, not the clock</h2>
+  <p class="wide">Tap any square in the hall above to see who has booked it. A robot enters only when it is first in line, so one late robot makes the others wait, but never crash. A person who crosses stands in the same lines. On a real floor, safety scanners on each robot protect people as well.</p>
+</section>
+
+<section class="band dark">
+  <h2>Eight robots are enough for this hall</h2>
+  <p class="wide">After that the arms and the conveyor set the pace, and more robots mostly wait on their chargers.</p>
+  <div class="chart"><svg id="size" role="img" aria-label="Boxes per hour for 1 to 12 robots"></svg><div id="tip" hidden></div></div>
+  <details><summary>Show as a table</summary><div class="scroll"><table id="tab"><thead><tr><th>Robots</th><th>Boxes per hour</th><th>Arms busy</th></tr></thead><tbody></tbody></table></div></details>
+  <small>Simulated with the same program that drives the hall above: average of 3 runs of 40 minutes each, nobody disturbing, 4 seconds per box for each arm, 12 boxes per pallet.</small>
+</section>
+<div id="project-notes"></div>
+<footer class="band">Undercurrent is a concept. The hall, the robots, the sizes and all numbers were made for this page. They do not show a real product, customer or site. <a class="out" href="../">See the other projects</a></footer>
+<script src="notes/data.js"></script><script src="notes/section.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

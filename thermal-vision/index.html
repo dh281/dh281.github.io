@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Thermal vision pilot</title><meta property="og:type" content="website"><meta property="og:title" content="Find the heat before the breakdown"><meta property="og:description" content="Thermal cameras watch a conveyor line and open a maintenance ticket before a part fails."><meta property="og:url" content="https://dh281.github.io/thermal-vision/"><meta property="og:image" content="https://dh281.github.io/media/og-thermal-vision.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive rebuild of a thermal camera pilot for conveyor maintenance: see seven faults heat up in a 3D sort center, watch the tickets, and follow how the pilot was led from requirements to site acceptance.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/orbit":"./vendor/OrbitControls.js","three/roundedbox":"./vendor/RoundedBoxGeometry.js","engine":"./js/engine.js","scene":"./js/scene.js"}}</script>
+</head><body>
+<header class="band top">
+  <div><h1>Find the heat before the breakdown</h1>
+  <p>Start a problem in this sort center, drag the thermal view across it, and watch the maintenance ticket arrive.</p></div>
+  <nav aria-label="Sections"><a href="#machines">The machines</a><a href="#patterns">Heat patterns</a><a href="#limit">The alarm limit</a><a href="#lead">Leading the pilot</a><a href="#project-notes">Questions and answers</a><a class="home" href="../">All projects</a></nav>
+</header>
+<main>
+<section class="stage" aria-label="Live simulation">
+  <div class="view"><canvas id="cv" aria-label="3D sort center with docks, belts, singulator and crossbelt sorter, normal view on the left and thermal view on the right"></canvas>
+    <div id="areas" aria-hidden="true"></div><div id="spots" aria-hidden="true"></div><p id="cap" aria-live="polite"></p><div id="wipe" aria-hidden="true"><i></i></div>
+    <div class="scale" aria-hidden="true"><span>15 °C</span><b id="ramp"></b><span>52 °C</span></div>
+    <p id="nogl" hidden>This browser cannot draw the 3D line. The rest of the page works.</p><p id="stop" role="status" hidden></p></div>
+  <div class="views" id="views" role="group" aria-label="Camera view"></div>
+  <aside class="side">
+    <div class="read"><h2 id="rname">Drive motor</h2><p id="rtext"></p><svg id="trend" role="img" aria-label="Temperature of the watched part and its comparison over time"></svg>
+    <p class="key"><span><i class="k1"></i>This part</span><span><i class="k2"></i>Comparison</span><span><i class="k3"></i>Ticket limit</span></p></div>
+    <div id="ticket" aria-live="polite"></div>
+  </aside>
+  <div class="dock">
+    <div class="faults" role="group" aria-label="Start a problem"><span>Start a problem</span><div id="faults"></div></div>
+    <div class="opts"><button id="warm" type="button">Send a warm parcel</button><button id="watch" type="button" aria-pressed="true">Cameras on</button><button id="pause" type="button">Pause</button>
+      <label for="lens">Thermal view <input id="lens" type="range" min="0" max="100" value="52"></label></div>
+    <dl id="tally"></dl>
+    <p class="small" id="pace"></p>
+  </div>
+</section>
+
+<div id="project-intro"></div>
+
+<section class="band" id="machines"><h2>Five machines between the truck and the box</h2>
+  <p class="lead">A sort center turns a mixed pile into sorted boxes. Every step has belts, wheels and motors that show trouble as heat. The layout here is redrawn from how such machines work in general. It is not a plan of a real building.</p>
+  <table class="mach"><thead><tr><th>Machine</th><th>What it does</th><th>Where heat shows</th><th>In the 3D view</th></tr></thead><tbody id="mach"></tbody></table>
+  <p class="small">How they work: <a href="https://en.wikipedia.org/wiki/Cross_belt_sorter">crossbelt sorters</a>. The original pilot watched the five problems below. The singulator belt and the sorter carrier are added here to show where the same idea could go next.</p></section>
+
+<section class="band" id="patterns"><h2>Five problems, five heat patterns</h2>
+  <p class="lead">Each part is compared with a twin doing the same work. What counts is the difference, not the temperature.</p>
+  <div class="pats" id="pats"></div></section>
+
+<section class="band path" id="tickets"><h2>From camera to mechanic</h2><ol id="path"></ol></section>
+
+<section class="band heat" id="limit"><h2>The camera is the easy part</h2>
+  <p class="lead">The hard part is deciding when heat becomes a ticket. Try it on 60 simulated days with five real faults and many harmless warm moments.</p>
+  <div class="tune"><div class="sl"><label for="thr">Difference needed <output id="thrO"></output></label><input id="thr" type="range" min="3" max="20" value="8">
+    <label for="per">Must last for <output id="perO"></output></label><input id="per" type="range" min="1" max="12" value="5">
+    <div class="pre" id="presets"></div></div>
+    <div class="res" id="res" aria-live="polite"></div></div>
+  <div class="strips" id="strips"></div>
+  <p class="small">An orange flag is a real fault found. A circle is a false ticket. Gray is normal, orange and red are hotter than the comparison, blue is cooler. Cool readings use half the limit. All data is simulated.</p></section>
+
+<section class="band lead-band" id="lead"><h2>Leading the pilot, from need to decision</h2>
+  <p class="lead">I led these five steps and set what the system had to prove, together with the vendor who built it. Walk through them with sample documents, written new for this page.</p>
+  <div class="gates" role="tablist" aria-label="Pilot gates" id="gates"></div>
+  <div class="doc" id="doc" role="tabpanel"></div></section>
+
+<div id="project-notes"></div>
+</main>
+<footer class="band"><p>A portfolio rebuild by David Ho. All temperatures, timings, costs, savings and documents are illustrative samples. They are not results or records of the original pilot.</p></footer>
+<script type="module" src="js/main.js"></script>
+<script src="notes/data.js"></script><script src="notes/section.js"></script>
+</body></html>

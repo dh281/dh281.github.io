@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One control room for ten sort centers</title><meta property="og:type" content="website"><meta property="og:title" content="One control room for ten sort centers"><meta property="og:description" content="One emergency stop raises 42 alarms. The screen shows the one that matters and names the next step."><meta property="og:url" content="https://dh281.github.io/warehouse-scada/"><meta property="og:image" content="https://dh281.github.io/media/og-warehouse-scada.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="A working SCADA system for parcel sort centers: plant view, alarms, trends and ten sites, all simulated in the browser.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>One control room for ten sort centers</h1>
+    <p>A working SCADA system, calculated live in your browser. Cause a problem and run the site through it.</p>
+  </div>
+  <nav aria-label="Page"><a class="home" href="../">All projects</a><a href="#project-notes">Technical data and questions</a></nav>
+</header>
+
+<main>
+<section id="app" aria-label="SCADA system">
+  <div class="bar">
+    <label class="site"><span class="vh">Site</span><select id="site"></select></label>
+    <div class="tabs" role="tablist" aria-label="Screens" id="tabs"></div>
+    <div class="time"><button type="button" id="pause">Pause</button><div class="seg" id="speed" role="group" aria-label="Speed of time"></div><time id="clock"></time></div>
+  </div>
+  <div class="first" id="first"></div>
+  <dl class="kpi" id="kpi"></dl>
+  <div class="work" id="work">
+    <div class="view" id="v-plant" role="tabpanel" aria-label="Plant">
+      <canvas id="plant" role="img" aria-label="The sort center from above, with moving parcels. Machines can also be chosen from the list beside it."></canvas>
+      <div class="veil" id="veil" hidden></div>
+      <div class="zoom"><button type="button" data-z="in" aria-label="Closer">+</button><button type="button" data-z="out" aria-label="Further away">−</button><button type="button" data-z="all">Whole plant</button></div>
+      <p class="legend"><span><i class="run"></i>Belt runs</span><span><i class="wait"></i>Belt waits</span><span><i class="p1"></i>Act now</span><span><i class="p2"></i>Act soon</span><span><i class="p3"></i>For information</span></p>
+    </div>
+    <div class="view flat" id="v-region" role="tabpanel" aria-label="Ten sites" hidden></div>
+    <div class="view flat" id="v-alarms" role="tabpanel" aria-label="Alarms" hidden></div>
+    <div class="view flat" id="v-trends" role="tabpanel" aria-label="Trends" hidden></div>
+    <div class="view flat" id="v-net" role="tabpanel" aria-label="Network" hidden></div>
+    <aside id="side" aria-label="Selected machine"></aside>
+  </div>
+  <div class="cause">
+    <div><h2>Cause a problem</h2><div class="probs" id="probs"></div></div>
+    <div class="story" id="story" aria-live="polite"></div>
+  </div>
+</section>
+
+<div id="project-intro"></div>
+<div id="project-notes"></div>
+</main>
+
+<footer>
+  <p>This is a simulation with our own design. The site layout, the numbers and the split into five and five sites are examples. No screen, name or data of a real system is shown.</p>
+</footer>
+<script src="js/engine.js"></script>
+<script src="js/plant.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/main.js"></script>
+<script src="notes/data.js"></script>
+<script src="notes/section.js"></script>
+</body>
+</html>

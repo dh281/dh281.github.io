@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Electrical house in a trailer</title><meta property="og:type" content="website"><meta property="og:title" content="A power station that arrives on a truck"><meta property="og:description" content="A semi-trailer full of electrical panels powers a remote site. Break something and watch what the controls do."><meta property="og:url" content="https://dh281.github.io/ehouse-digitalization/"><meta property="og:image" content="https://dh281.github.io/media/og-ehouse-digitalization.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A working electrical house in a semi-trailer for oil and rock sites: power transfer, drives, PLC program, operator panel, wiring checkout and control center in one simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<header class="top"><div><h1>A power station that arrives on a truck</h1>
+<p>An E-house powers and controls pumps in the oil field or crushers in a quarry. This one runs: break something and watch what the controls do.</p></div>
+<nav aria-label="Sections"><a href="#power">Power</a><a href="#panel">Panel</a><a href="#logic">PLC logic</a><a href="#work">Wiring checkout</a><a href="#tests">Factory test</a><a href="#center">Control center</a><a href="#project-notes">Questions</a><a class="home" href="../">All projects</a></nav></header>
+<main>
+<section class="stage" id="stage" aria-label="The trailer, cut open">
+  <div class="sitesel" id="sitesel" role="group" aria-label="Choose a site"></div>
+  <div class="view" id="view"><svg id="house" viewBox="0 60 1760 630" role="group" aria-label="Side view of the trailer"></svg></div>
+  <div class="under"><p class="info" aria-live="polite"><b id="iname"></b><span id="itext"></span></p>
+  <div class="sides" id="sides" role="group" aria-label="Walk around the trailer"><button type="button" data-side="A">Side A, power</button><button type="button" data-side="B">Side B, control</button></div>
+  <dl><div><dt>Load</dt><dd id="nk"></dd></div><div><dt>Room</dt><dd id="nt"></dd></div><div><dt>Battery</dt><dd id="nb"></dd></div><div><dt>Active alarms</dt><dd id="na"></dd></div></dl></div>
+  <div class="planw"><svg id="plan" viewBox="-40 0 1516 244" role="group" aria-label="The trailer from above, two rows of panels back to back"></svg></div>
+  <dl class="facts" id="facts"></dl>
+</section>
+
+<div id="project-intro"></div>
+
+<section class="band" id="power"><h2>Two supplies, and they must never meet</h2>
+  <p class="lead">Each supply normally feeds its own half. When one fails, the PLC opens its breaker and closes the tie, and the other supply carries everything. The color shows who feeds what: <b class="ka">supply A</b> or <b class="kb">supply B</b>. Gray has no power.</p>
+  <div class="two"><div class="scroll"><svg id="sld" viewBox="0 0 900 510" role="img" aria-label="Single-line diagram with live states"></svg></div>
+  <aside><h3>What just happened</h3><ol id="log"></ol>
+  <h3>Reading the numbers</h3><dl class="rel-l"><dt>27</dt><dd>Sees that the voltage is gone</dd><dt>51</dt><dd>Sees too much current</dd><dt>86</dt><dd>Locks the breaker open after a fault, until a person resets it</dd></dl></aside></div></section>
+
+<section class="band dark" id="panel"><div class="two hm"><div class="dev"><div class="scr"><div class="htop"><b>Electrical house</b><span id="hbar" class="hbar"></span><time id="hclock"></time></div><div class="page" id="page" role="tabpanel" aria-label="Panel page"></div><div class="htabs" id="htabs" role="tablist" aria-label="Panel pages"></div></div></div>
+  <div class="say"><h2>Quiet until it matters</h2><p>This is the touch panel on the PLC cabinet, and it works. A normal house is gray. Color is kept for alarms, so the eye goes to the one thing that needs a hand.</p>
+  <p><b>Every alarm says what to do.</b> Not only what broke.</p><p><b>Manual is allowed, danger is not.</b> On the Power page, go to manual and try to close the tie. The program refuses. If it ever failed, a wired interlock would refuse too.</p></div></div></section>
+
+<section class="band" id="logic"><h2>The program that is running right now</h2>
+  <p class="lead">Power flows from left to right. A bright path means every condition on it is true, and the output on the right switches on. These rungs are not an illustration: the trailer above is run by them, ten times a second.</p>
+  <div class="ptabs" id="ptabs" role="tablist" aria-label="Program parts"></div><p class="pabout" id="pabout"></p><div id="ladder" role="tabpanel" aria-label="Ladder program"></div></section>
+
+<section class="band" id="work"><h2>Trust the drawing, then prove every wire</h2>
+  <p class="lead">Before the first power-up, someone trips each device by hand and watches which input lights up. Eight wires are on this sheet. Three are wrong, as happens in real panels. Find them.</p>
+  <div class="two wk"><div class="scroll"><svg id="wire" viewBox="0 0 820 510" role="img" aria-label="Electrical drawing of eight digital inputs"></svg></div><aside><h3 id="wn"></h3><p id="wsay" role="status"></p><ul id="wl"></ul><button type="button" id="wagain">Start over</button></aside></div>
+  <div class="role"><div><h3>From drawing to running site</h3><p>My steps are marked in color.</p></div>
+  <ol class="steps"><li class="k"><b>Electrical drawings</b>Every panel, terminal and wire number</li><li class="k"><b>PLC and HMI</b>The program and the operator screens</li><li class="k"><b>Wiring checkout</b>Point by point against the drawing</li><li><b>Factory test</b>Faults on purpose, before shipping</li><li class="k"><b>Deployment</b>Set, connect and start at the customer's site</li></ol></div></section>
+
+<section class="band fat" id="tests"><div class="two"><div><h2>Tested before the truck comes</h2><p class="lead">In the factory every fault can be tried without stopping a plant. The button runs nine tests on fresh copies of this trailer, set for the site you chose, with the same program. The results are measured.</p><button type="button" class="main" id="go">Run the factory tests</button><p id="sum" role="status"></p></div><ol class="tests" id="tests-list"></ol></div></section>
+
+<section class="band" id="center"><h2>One screen for every site</h2>
+  <p class="lead">A trailer in the oil sands stands far from the next town. A control center watches all of them. Cut the link: the trailer keeps working alone, and the control center says openly that its numbers are old.</p>
+  <div class="net" aria-hidden="true"><div><b>Breakers, drives, sensors</b><span>measure and switch</span></div><i></i><div><b>PLC and panel</b><span>decide, in the trailer</span></div><i class="cut"></i><div><b>Gateway</b><span>one-way door for data</span></div><i class="cut"></i><div><b>Control center</b><span>sees, plans, records</span></div></div>
+  <button type="button" id="link">Cut the network link</button>
+  <div class="two eq"><div class="scroll"><table><thead><tr><th>Site</th><th>Load</th><th>Room</th><th>Battery</th><th>State</th></tr></thead><tbody id="sites"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Data point</th><th>Value</th><th>Quality</th><th>Time</th></tr></thead><tbody id="tags"></tbody></table></div></div></section>
+
+<section class="band road" id="road"><h2>The same trailer, two countries</h2><p class="lead">A trailer built for Texas does not simply work in Alberta.</p>
+  <div class="scroll"><table><thead><tr><th></th><th>United States</th><th>Canada</th></tr></thead><tbody>
+  <tr><th scope="row">Usual motor voltage</th><td class="s">480 V</td><td class="s">600 V</td></tr>
+  <tr><th scope="row">On the road</th><td class="s">102 in wide on the <a href="https://ops.fhwa.dot.gov/FREIGHT/publications/size_regs_final_rpt/">national network</a>. Length and height follow the state</td><td class="s">Limits follow the province</td></tr>
+  <tr><th scope="row">Design weather here</th><td class="s">43 °C in Midland. The <a href="https://www.weather.gov/maf/cli_maf_temp_toptenwarmest">record</a> is 116 °F (47 °C)</td><td class="s">-40 °C near Fort McMurray</td></tr></tbody></table></div></section>
+
+<section class="band time" id="time"><h2>Why build it somewhere else</h2><p class="lead">The factory works while the ground is being prepared. Move the weeks and see when that helps.</p>
+  <div class="sls"><label for="gw">Ground work <output id="gwO"></output><input type="range" id="gw" min="4" max="30" value="10"></label><label for="fw">Factory work <output id="fwO"></output><input type="range" id="fw" min="14" max="32" value="24"></label></div>
+  <p id="gsay" role="status"></p><div class="two eq" id="gantt"></div></section>
+<div id="project-notes"></div>
+</main>
+<footer class="band"><p>A rebuild for this portfolio, drawn new. The regions, their weather and their usual motor voltages are real. The four plants, the supply voltages, all values, weeks and test results are examples. Heat and battery run <span id="slow">30</span> times faster than real time, power runs at real speed.</p></footer>
+<div class="dock" role="group" aria-label="Start a problem"><p id="now" aria-live="polite"></p><div><button type="button" data-act="A">Lose supply A</button><button type="button" data-act="B">Lose supply B</button><button type="button" data-act="short">Short circuit</button><button type="button" data-act="ac">Break cooling 1</button><button type="button" data-act="smoke">Smoke</button><button type="button" class="fix" data-act="repair">Repair all</button><button type="button" class="pz" id="pause">Pause</button></div></div>
+<script src="js/engine.js"></script><script src="js/house.js"></script><script src="js/screens.js"></script><script src="js/main.js"></script>
+<script src="notes/data.js"></script><script src="notes/section.js"></script>
+</body></html>

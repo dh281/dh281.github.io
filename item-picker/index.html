@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small item picker: see, pick, scan, sort</title><meta property="og:type" content="website"><meta property="og:title" content="Picking items it was never shown"><meta property="og:description" content="Vision finds a grip on mixed small items, then the robot scans each barcode and sorts it."><meta property="og:url" content="https://dh281.github.io/item-picker/"><meta property="og:image" content="https://dh281.github.io/media/og-item-picker.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="An interactive simulation of a robot cell that finds mixed small items, chooses where to grip them, reads the barcode and sorts them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231f6fff'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<main>
+<section id="hero" aria-label="Robot cell simulation">
+  <canvas id="stage" aria-label="3D view of the robot cell. Drag to look around."></canvas>
+  <p id="load" role="status">Loading the warehouse</p>
+  <p id="sorry" hidden>This browser cannot show 3D graphics, so the robot is hidden. The camera picture and the numbers still run.</p>
+  <header>
+    <h1>Small item picker</h1>
+    <p>A robot that grips things it was never shown, reads their barcode and puts each one in the right place.</p>
+  </header>
+  <aside aria-label="What the robot sees">
+    <div class="row"><h2>What the robot sees</h2>
+      <div id="mode" class="seg"><button data-v="colour" aria-pressed="true">Colour</button><button data-v="height" aria-pressed="false">Height</button></div></div>
+    <canvas id="eye" width="340" height="460" role="img" aria-label="Picture of the bin from above with possible pick points in green and the chosen one in blue"></canvas>
+    <p class="key"><i class="g"></i>could grip here <i class="b"></i>chosen <span>Click an item to ask for it</span></p>
+    <dl><div><dt>Surface</dt><dd id="shape">–</dd></div><div><dt>Seal</dt><dd id="seal">–</dd></div><div><dt>Tilt</dt><dd id="tilt">–</dd></div><div class="w"><dt>Barcode</dt><dd id="code">–</dd></div></dl>
+    <h2>Sorted so far</h2>
+    <ul id="slots"></ul>
+  </aside>
+  <div id="bar">
+    <div class="now"><ol id="steps"></ol><p><b>Arm</b> <span id="note"></span></p><p><b>Camera</b> <span id="cam"></span></p></div>
+    <div class="try"><button id="unknown" class="main">Drop an unknown shape</button><button id="damage">Scratch a barcode</button><button id="weak" aria-pressed="false">Weaken the suction</button><button id="more">Next tote</button></div>
+    <div class="set"><button id="pause">Pause</button>
+      <div id="speed" class="seg" role="group" aria-label="Speed"><button data-v="0.5" aria-pressed="false">½×</button><button data-v="1" aria-pressed="true">1×</button><button data-v="2" aria-pressed="false">2×</button></div>
+      <div id="views" class="seg" role="group" aria-label="Camera"><button data-v="cell" aria-pressed="true">Cell</button><button data-v="hall" aria-pressed="false">Hall</button><button data-v="bin" aria-pressed="false">Bin</button><button data-v="tool" aria-pressed="false">Tool</button><button data-v="readers" aria-pressed="false">Readers</button><button data-v="sorted" aria-pressed="false">Sorted</button></div></div>
+  </div>
+  <p id="tell" role="status"></p>
+</section>
+
+<div id="project-intro"></div>
+
+<section id="how">
+  <h2>Try it in the simulation</h2>
+  <ul class="cols">
+    <li><b>Drop the ring.</b> Its middle is a hole, so the robot has to find a better spot.</li>
+    <li><b>Scratch a barcode.</b> The arm tilts the item and looks again. Then it goes to the amber tray.</li>
+    <li><b>Watch the camera line.</b> It plans the next pick while the arm is still sorting.</li>
+  </ul>
+  <h3>Your run so far</h3>
+  <dl class="nums"><div><dt id="picks">0 of 0</dt><dd>grips held</dd></div><div><dt id="cycle">–</dt><dd>items per hour</dd></div><div><dt id="ahead">–</dt><dd>picks planned early</dd></div><div><dt id="byhand">0</dt><dd>set aside for a person</dd></div></dl>
+</section>
+
+<div id="project-notes"></div>
+
+<section id="honest">
+  <h2>About this rebuild</h2>
+  <p>I redrew the cell and placed it in a warehouse. The original stood at a tradeshow and used a pretrained vision network. Here a small, readable method stands in for it. The items fall with simple physics, and every pick point is worked out live from the simulated camera picture.</p>
+  <p class="back"><a href="../">All projects</a></p>
+</section>
+</main>
+<script src="notes/data.js"></script><script src="notes/section.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

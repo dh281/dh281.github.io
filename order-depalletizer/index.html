@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Depalletizer</title><meta property="og:type" content="website"><meta property="og:title" content="Twelve pallets, one robot, your order"><meta property="og:description" content="The customer's order decides which case the robot picks next, so the new pallet stands well."><meta property="og:url" content="https://dh281.github.io/order-depalletizer/"><meta property="og:image" content="https://dh281.github.io/media/og-order-depalletizer.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="One big robot on a track unloads 12 pallet lanes in the order the customer needs. A second robot builds the pallet. Live 3D simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/OrbitControls.js":"./vendor/OrbitControls.js","three/addons/RoundedBoxGeometry.js":"./vendor/RoundedBoxGeometry.js"}}</script>
+</head>
+<body>
+<header>
+  <h1>The customer order drives the robot</h1>
+  <p>Twelve pallet lanes on two levels, one big robot on a track, one conveyor. Every case leaves in the order the customer pallet is built.</p>
+  <nav aria-label="Page sections"><a href="../" class="home">All my projects</a><a href="#own">Build an order</a><a href="#project-notes">Questions and answers</a><a href="#numbers">About the numbers</a></nav>
+</header>
+<main>
+<section aria-label="Live simulation">
+  <div class="stage loading" id="stage">
+    <div class="wait" aria-hidden="true">Loading the warehouse</div>
+    <p class="nogl" id="nogl" hidden>The 3D view needs WebGL, which this browser has turned off. The order builder below still works.</p>
+    <div class="now" id="now" role="status"></div>
+    <div class="views" id="views" role="group" aria-label="Camera views"></div>
+  </div>
+  <div class="ticket">
+    <div class="who"><b id="oid"></b><span id="osub"></span></div>
+    <ol id="seq" aria-label="Pick order of the current customer pallet"></ol>
+  </div>
+  <div class="bar">
+    <button id="play" type="button">Pause</button>
+    <div class="seg" role="group" aria-label="Speed" id="speed"><button type="button" data-s="1" aria-pressed="true">1x</button><button type="button" data-s="2" aria-pressed="false">2x</button><button type="button" data-s="6" aria-pressed="false">6x</button></div>
+    <div class="rule"><span>Pick order for the next pallets</span><div class="seg" role="group" aria-label="Pick order" id="mode"><button type="button" data-m="order" aria-pressed="true">As the pallet is built</button><button type="button" data-m="track" aria-pressed="false">Lane by lane</button></div></div>
+    <dl class="live"><div><dt>Cases per hour</dt><dd id="sRate"></dd></div><div><dt>Pallets shipped</dt><dd id="sOrd"></dd></div><div><dt>Heavy on light</dt><dd id="sBad"></dd></div></dl>
+  </div>
+</section>
+
+<div id="project-intro"></div>
+
+<section id="own" class="own">
+  <div class="shop">
+    <h2>Build your own customer pallet</h2>
+    <p>Tap products. They sit here as in the real lanes: light goods above, heavy goods below.</p>
+    <div class="lanes" id="lanes"></div>
+    <div class="acts"><button type="button" id="send" class="go">Send to the robot</button><button type="button" id="mix">Surprise me</button><button type="button" id="clear">Empty</button></div>
+    <p id="msg" role="status"></p>
+  </div>
+  <div class="plan">
+    <canvas id="iso" width="1100" height="820" role="img" aria-label="Plan of the customer pallet. The numbers show the pick order"></canvas>
+    <table id="cmp"><thead><tr><th scope="col">Pick order</th><th scope="col">Track travel</th><th scope="col">Heavy on light</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<div id="project-notes"></div>
+
+<section id="numbers" class="ink">
+  <h2>About the numbers</h2>
+  <div><p>This page is a rebuild with my own layout, goods and robots. Nothing here is a drawing, picture or figure from the original plant. Cases per hour, times and weights are simulated.</p>
+  <p>Both robots run on real joint math with speed limits. Reach, collisions and the pick order are checked on 40 minutes of running time with different orders. Speeds and weights would need a trial with real goods.</p>
+  <p>The front is open and guarded by a light curtain. Its beams are drawn in red here, real ones are invisible. The safety distance is an example with a stopping time of 1 second.</p></div>
+</section>
+</main>
+<script src="notes/data.js"></script><script src="notes/section.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

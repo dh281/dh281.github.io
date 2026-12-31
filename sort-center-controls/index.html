@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ten sort centers, one team</title><meta property="og:type" content="website"><meta property="og:title" content="Ten sort centers, one controls team"><meta property="og:description" content="Run a sample program for a year and see what good planning saves when sorters break down."><meta property="og:url" content="https://dh281.github.io/sort-center-controls/"><meta property="og:image" content="https://dh281.github.io/media/og-sort-center-controls.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="How to lead controls engineers and technicians across ten sort centers: a working model of one year, the team, six projects and the hard calls.">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/orbit":"./vendor/OrbitControls.js","three/roundedbox":"./vendor/RoundedBoxGeometry.js","app/engine":"./js/engine.js","app/content":"./js/content.js","three/room":"./vendor/RoomEnvironment.js","app/scene":"./js/scene.js","app/library":"./js/library.js","app/sorthall":"./js/sorthall.js","kit3d":"./kit/kit.js"}}</script>
+</head>
+<body>
+<header class="top">
+  <section class="show" aria-label="Moving model of the region">
+    <div id="stage" role="img" aria-label="A small model of two regions with ten sort centers, roads and trucks. A site turns dark when its sorter stops."></div>
+    <div class="head"><h1>Ten sort centers, one controls team</h1><p>Every night parcels are sorted here on the way from warehouse to doorstep. When a sorter stops, trucks wait. Run this sample program for a year and see what good planning is worth.</p></div>
+    <div id="card" class="card" hidden></div>
+    <div class="key"><span><i class="k1"></i>Sorter stopped</span><span><i class="k2"></i>Help from another site</span><span><i class="k3"></i>Spare part on its way</span></div>
+  </section>
+  <aside class="side" aria-label="Plan the year">
+    <div class="when"><div><b id="month">January</b><small id="mood">Week 1</small></div><button id="play" type="button">Pause</button><button id="skip" type="button" class="ghost">See the end</button></div>
+    <div class="nums"><div class="mine"><b id="nMine">0</b><small>hours of sorting lost with this plan</small></div><div><b id="nNone">0</b><small>hours lost with no plan</small></div></div>
+    <div class="plot"><svg id="chart" role="img" aria-label="Hours of sorting lost over the year, with this plan and with no plan"></svg><div id="tip" class="tip" hidden></div></div>
+    <label class="knob"><span>Projects at the same time <output id="oWip">2</output></span><input id="iWip" type="range" min="0" max="6" step="1" value="2"></label>
+    <div><h2>Order of work</h2><ol id="order"></ol></div>
+    <p class="fine">Sample model, not real site data. The same breakdowns hit both plans.</p>
+  </aside>
+</header>
+
+<div id="project-intro"></div>
+
+<section class="hall" aria-label="Inside a sort center">
+  <div id="hall" role="img" aria-label="Inside a sort center: parcels ride belts from trailers up to a moving loop, pass a scanner and slide into carts"></div>
+  <div class="hhead"><h2>Inside one site</h2><p>Parcels come off trailers, ride up to the loop, get scanned and slide into the cart for their route. Now stop it.</p></div>
+  <div class="hset" id="faults" role="group" aria-label="What happens"></div>
+  <div class="hcard" id="fault" aria-live="polite" hidden></div>
+</section>
+
+<section class="hall mach" aria-label="The machines">
+  <div id="machines" class="stage3" role="img" aria-label="Close view of a sorting machine at work"></div>
+  <div class="hhead"><h2>The machines</h2><p>Three that my sites ran. Watch one work, then switch on its fault.</p></div>
+  <div class="hset" id="kinds" role="group" aria-label="Machine"></div>
+  <div class="hcard" id="mach" aria-live="polite"></div>
+</section>
+
+<section class="band team"><div class="in">
+  <h2>45 people, ten leads, two countries</h2>
+  <p class="lead">This is the sample team. Nobody can manage 45 people well, but one manager can manage ten leads who do. Each site has a lead, controls engineers and technicians, and every shift knows who to call.</p>
+  <div id="crew" class="crew"></div>
+  <div class="kinds"><span><i style="background:#b8321f"></i>Site lead</span><span><i style="background:#1d4d49"></i>Controls engineer</span><span><i style="background:#f2b632"></i>Technician</span></div>
+  <div class="two"><div><h3>A skill held by one person is a risk</h3><p>This table counts who can do each job without help. The rule is two people or more. Move through the year and watch the gaps close.</p>
+    <div class="set" role="group" aria-label="Time of year" id="quarters"></div><p class="gap"><b id="gaps"></b> <span id="gapText"></span></p></div>
+    <div class="scroll"><table id="skills"></table></div></div>
+</div></section>
+
+<section class="band proj"><div class="in">
+  <h2>Six projects, all finished before peak</h2>
+  <p class="lead" id="planText"></p>
+  <div id="road" class="road"></div>
+  <div class="detail" id="detail" aria-live="polite"></div>
+</div></section>
+
+<section class="band lib" id="library"><div class="in">
+  <h2 id="libTitle">All projects</h2>
+  <p class="lead">Every one starts with a problem on the floor and ends with something you can count. The details are written as examples.</p>
+  <div class="set" id="libKinds" role="group" aria-label="Kind of project"></div>
+  <div class="libgrid"><div id="libList" class="liblist"></div><div id="libOne" class="libone" aria-live="polite"></div></div>
+</div></section>
+
+<section class="band cut"><div class="in">
+  <h2>24 hours to change the brain of a sorter</h2>
+  <p class="lead">The old controller comes out after Saturday's last trailer, and the sorter must run on Sunday night. Move the slider: when do you give up and bring the old one back?</p>
+  <div id="cut" class="cutbar"></div>
+  <div class="ask"><label class="knob"><span>The signal check runs late by <output id="oLate"></output></span><input id="iLate" type="range" min="0" max="7" step="0.5" value="0"></label><div id="verdict" class="verdict" aria-live="polite"></div></div>
+</div></section>
+
+<section class="band calls"><div class="in">
+  <h2>Four hard calls</h2>
+  <p class="lead">Projects need plans. People need decisions. What would you do?</p>
+  <div id="calls" class="callgrid"></div>
+</div></section>
+
+<section class="band week"><div class="in">
+  <h2>Where the week goes</h2>
+  <p class="lead">Two days a week on site means every site gets a visit every five weeks. Each lead gets half an hour alone, every week, and it is never the meeting that moves.</p>
+  <div class="scroll"><div id="cal" class="cal"></div></div>
+</div></section>
+
+<div id="project-notes"></div>
+
+<footer class="band foot"><div class="in two">
+  <div><h2>What is real here</h2><p>My role (managed regional controls engineering), the ten sites, the team size per site, the kinds of machines and the thermal camera pilot.</p><p class="home"><a href="../">All projects</a></p></div>
+  <div><h3>What is a sample</h3><p>Project details, site split, people counts by role, decisions and every other number were made for this page. The machines are drawn to show the principle, not a maker's design. They show a way of leading, not Amazon's sites, data, methods or results. Places on the map are invented. This page is not made or approved by Amazon.</p>
+  <details><summary>How the year model works</summary><p>About 19 breakdowns a week are drawn at random across ten sites, more in July and in the peak weeks. Each one takes time to fix, and longer if the shift is stuck, a part is missing or a program has to be found. A project helps a site from the week it lands there. The team has about 215 hours a week for projects, less when it is busy with breakdowns, and none in the last eight weeks. One project can use 130 hours a week at most. Each extra project at the same time costs 10% of the hours to switching. That last assumption is why starting everything at once does badly.</p></details></div>
+</div></footer>
+<script src="notes/data.js"></script><script src="notes/section.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
