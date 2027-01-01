@@ -7,7 +7,7 @@ $('ramp').style.background = `linear-gradient(90deg,${IRON.join(',')})`;
 // ---------- live line ----------
 let line = new Line({ seed: 11 }), focus = 'motor', lens = .52, paused = still, auto = !still, idle = 0, seen = null;
 line.inject('motor'); while (!line.z.motor.ticket) line.scan(); for (let i = 0; i < 24; i++) line.scan(); // open mid-story, with one ticket already up
-let scene = null, lensTo = null, cap = ''; $('cap').textContent = 'Building the sort center…'; makeScene($('cv')).then(s => { scene = s; if (window.__pilot) window.__pilot.scene = s; go('top'); setLens(.5); lensTo = null; }).catch(e => { console.warn(e); $('cap').textContent = ''; $('nogl').hidden = false; $('wipe').hidden = true; });
+let scene = null, lensTo = null, cap = ''; $('cap').textContent = 'Building the sort center…'; makeScene($('cv')).then(s => { scene = s; if (window.__pilot) window.__pilot.scene = s; go('top'); setLens(.5); lensTo = null; let n = 4; const show = () => n-- ? requestAnimationFrame(show) : document.querySelector('.view').classList.remove('wait'); show(); }).catch(e => { console.warn(e); $('cap').textContent = ''; $('nogl').hidden = false; $('wipe').hidden = true; });
 $('spots').innerHTML = IDS.map(id => `<div class="spot" data-id="${id}"><span></span></div>`).join(''); const spots = [...$('spots').children];
 $('faults').innerHTML = IDS.map(id => `<button type="button" data-id="${id}">${ZONES[id].cause}</button>`).join('');
 const go = v => { scene?.focus(v); lensTo = v === 'top' ? .5 : v === 'fly' ? .72 : .62; tabs(); };
