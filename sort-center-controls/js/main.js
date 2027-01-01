@@ -104,8 +104,8 @@ setMachine('cross', false); library();
 // One 3D hall serves both parts. It is built when the visitor comes near, and drawn only where the visitor looks
 const near = () => part.mach > part.hall ? 'mach' : 'hall', boxOf = k => $(k === 'hall' ? '#hall' : '#machines');
 async function openSort() {
-  if (openSort.on) return; openSort.on = true; const wait = ['hall', 'mach'].map(k => { const p = document.createElement('p'); p.className = 'wait'; p.textContent = 'Loading the 3D hall'; boxOf(k).append(p); return p; });
-  try { const k = near(), q = await createSort({ box: boxOf(k), part: k }, { calm, small: innerWidth < 700 }); sort = q; const other = k === 'hall' ? 'mach' : 'hall'; q.go(fault); q.machine(mk, mb); q.show(boxOf(other), other); q.show(boxOf(near()), near()); wait.forEach(p => p.remove()); if (calm) q.frame(0); } catch (e) { console.warn(e); wait.forEach(p => p.textContent = 'This browser cannot show 3D.'); }
+  if (openSort.on) return; openSort.on = true; const wait = [...document.querySelectorAll('.stage3 .wait, #hall .wait')], stills = document.querySelectorAll('.still3');
+  try { const k = near(), q = await createSort({ box: boxOf(k), part: k }, { calm, small: innerWidth < 700 }); sort = q; const other = k === 'hall' ? 'mach' : 'hall'; q.go(fault); q.machine(mk, mb); q.show(boxOf(other), other); q.show(boxOf(near()), near()); [...wait, ...stills].forEach(p => p.remove()); if (calm) q.frame(0); } catch (e) { console.warn(e); wait.forEach(p => p.textContent = 'This browser cannot show 3D.'); }
 }
 new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) openSort(); }, { rootMargin: '700px' }).observe($('.hall'));
 const watch = new IntersectionObserver(e => { for (const x of e) part[x.target.id === 'hall' ? 'hall' : 'mach'] = x.isIntersecting ? x.intersectionRect.height : 0; if (sort && part.hall + part.mach) sort.show(boxOf(near()), near()); }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }); watch.observe($('#hall')); watch.observe($('#machines'));
