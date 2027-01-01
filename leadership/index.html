@@ -83,4 +83,4 @@ let timer; const pick = k => { clearTimeout(timer); show(k); };
 tabs.forEach((b, i) => b.onclick = () => { say.setAttribute('aria-live', 'polite'); pick(i); });
 new ResizeObserver(() => show(now)).observe(box);
 if (calm) show(3); else { show(0); const next = k => { timer = setTimeout(() => { show(k); if (k < 3) next(k + 1); }, 2600); }; next(1); }
-}</script></body></html>
+}</script><script src="../menu.js" defer></script></body></html>

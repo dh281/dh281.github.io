@@ -172,7 +172,7 @@ export async function createScene(host, { small, calm }) {
     else { if (glide < 1) { glide = Math.min(1, glide + realDt / slow); const e = glide * glide * (3 - 2 * glide); cam.position.lerpVectors(from[0], to[0], e); ctl.target.lerpVectors(from[1], to[1], e); } ctl.update(); }
     film.lens.focus = Math.max(.6, cam.position.distanceTo(ctl.target)) * (view === 'tool' || view === 'printer' ? 1 : 1.3);
     if (view === 'top') hand.low(.6);
-    K.clear(cam, ctl.target, view === 'tool' ? 1e9 : keep, view === 'hub' ? .12 : .35);
+    K.clear(cam, ctl.target, view === 'tool' ? 1e9 : keep, view === 'hub' ? .12 : .35, view === 'cell' ? cam.position.x > ctl.target.x ? 2 : 1.4 : 0);   // the fence ends at x = -1.5 and 2.1
     hall.mirror(scene, cam, small ? [...pads, ...hub.goods] : pads, small ? .35 : .45); film.render();
     const back = scene.background; scene.background = null; renderer.autoClear = renderer.shadowMap.autoUpdate = false; cam.layers.set(1); renderer.render(scene, cam); cam.layers.set(0); renderer.autoClear = renderer.shadowMap.autoUpdate = true; scene.background = back;
   }

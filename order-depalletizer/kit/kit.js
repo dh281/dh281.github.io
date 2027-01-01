@@ -28,6 +28,8 @@ const CUTS = 'uniform vec4 uCut;uniform float uCutW;\nvoid cutAway(vec3 p,float 
 /** call before drawing. keep = metres around the point `at` that always stay, everything nearer to the camera fades out over `soft` metres. Without keep nothing is cut. The floor always stays */
 // wall: a cell with closed sides at x = -wall and +wall. Seen from the side, the cut runs along that wall
 export function clear(cam, at, keep, soft = .35, wall) { const u = CUT.uCut.value; if (!(keep < 1e6)) return void u.set(0, 0, 0, 1e9); cutN.copy(cam.position).sub(at).normalize(); if (wall) { const t = Math.max(0, Math.min(1, (Math.abs(cutN.x) / Math.hypot(cutN.x, cutN.z) - .42) / .3)), side = Math.sign(cutN.x); cutN.multiplyScalar(1 - t); cutN.x += t * side; cutN.normalize(); keep += t * (wall - side * at.x - keep); soft += t * (.06 - soft); } u.set(cutN.x, cutN.y, cutN.z, cutN.dot(at) + keep); CUT.uCutW.value = soft; }
+/** a page's own flat material (a screen, a sign) joins the cut, so that it does not float when its post has faded */
+export function cut(m) { m.onBeforeCompile = s => { Object.assign(s.uniforms, CUT); s.vertexShader = 'varying vec3 vCw;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvCw=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = 'varying vec3 vCw;\n' + CUTS + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\ncutAway(vCw,0.);'); }; m.customProgramCacheKey = () => 'cut'; return m; }
 const CLOTH = new Set(['trousers', 'jacket', 'vest', 'gloves']), mc = {};
 export function material(name, tint) {
   const k = name + (tint || ''); if (mc[k]) return mc[k]; const [c, r, m, e = 0, o = 1] = LOOK[name] || LOOK.paint;
@@ -134,7 +136,7 @@ export function finish(r, scene, cam, { glow = .2, samples = 4 } = {}) {
 /** a flat picture drawn with draw(context, width, height). w, h in metres. lit = false for screens. It faces +z */
 export function sticker(w, h, draw, { lit = true, px = 900, glow = 1 } = {}) {
   const c = document.createElement('canvas'); c.width = Math.round(w * px); c.height = Math.round(h * px); const x = c.getContext('2d'); draw(x, c.width, c.height); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-  const o = new T.Mesh(new T.PlaneGeometry(w, h), lit ? new T.MeshStandardMaterial({ map: t, roughness: .5, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }) : new T.MeshBasicMaterial({ map: t, color: new T.Color(glow, glow, glow) })); return o;
+  const o = new T.Mesh(new T.PlaneGeometry(w, h), cut(lit ? new T.MeshStandardMaterial({ map: t, roughness: .5, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }) : new T.MeshBasicMaterial({ map: t, color: new T.Color(glow, glow, glow) }))); return o;
 }
 
 /* ---------- a worker with arms that reach for things ---------- */
@@ -154,11 +156,23 @@ export async function worker(tint, hat = 'head') { // hat: head (welding helmet)
 /* ---------- the same hand control on every page: finger, mouse, keys ---------- */
 /** One finger or the mouse turns, two fingers zoom, up and down still scrolls the page. Ctrl or Cmd + wheel zooms, double tap zooms in and back, arrow keys turn.
  *  Returns { reset() }: call it when a button flies to another view. say = false hides the short hint */
+// plus and minus at the right edge of the picture. A page moves them with the css values --zoom-right and --zoom-top on the picture's box. ?nomenu leaves them out, for filming
+function zoomers(el, zoom, max, by) {
+  if (new URLSearchParams(location.search).has('nomenu')) return () => {};
+  if (!document.getElementById('kit-zoom')) { const s = document.createElement('style'); s.id = 'kit-zoom'; s.textContent = `.kitzoom{position:absolute;z-index:3;pointer-events:none;overflow:hidden}.kitzoom>div{position:absolute;right:var(--zoom-right,12px);top:var(--zoom-top,50%);transform:translateY(-50%);border-radius:10px;overflow:hidden;background:rgba(16,22,24,.72);pointer-events:auto}
+.kitzoom button{all:unset;box-sizing:border-box;display:grid;place-items:center;width:38px;height:40px;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.kitzoom button+button{border-top:1px solid rgba(255,255,255,.24)}.kitzoom button:focus-visible{outline:3px solid #ffd23e;outline-offset:-3px}.kitzoom button[aria-disabled=true]{color:rgba(255,255,255,.38);cursor:default}@media(hover:hover){.kitzoom button:not([aria-disabled=true]):hover{background:rgba(255,255,255,.18)}}@media print{.kitzoom{display:none}}`; document.head.append(s); }
+  const w = document.createElement('div'), g = document.createElement('div'); w.className = 'kitzoom'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Zoom the 3D picture'); w.append(g);
+  const [a, b] = [['Zoom in', 'M3 9h12M9 3v12', 1.45], ['Zoom out', 'M3 9h12', 1 / 1.45]].map(([t, d, k]) => { const e = document.createElement('button'); e.type = 'button'; e.setAttribute('aria-label', t); e.title = t; e.innerHTML = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`; e.onclick = () => { if (e.getAttribute('aria-disabled') !== 'true') by(k); }; g.append(e); return e; });
+  const mark = () => { const z = zoom(); a.setAttribute('aria-disabled', z > max - .02); b.setAttribute('aria-disabled', z < 1.02); };
+  // the picture can move to another box of the page, the buttons go with it
+  const lay = () => { const p = el.parentElement; if (!p || !el.isConnected) return; if (getComputedStyle(p).position === 'static') p.style.position = 'relative'; if (w.parentElement !== p) p.append(w); const q = el.getBoundingClientRect(), r = p.getBoundingClientRect(); w.style.left = q.left - r.left - p.clientLeft + 'px'; w.style.top = q.top - r.top - p.clientTop + 'px'; w.style.width = q.width + 'px'; w.style.height = q.height + 'px'; };
+  new ResizeObserver(lay).observe(el); new IntersectionObserver(lay, { threshold: [0, .5] }).observe(el); mark(); lay(); return mark;
+}
 // a chosen button in a sideways sliding row moves to the middle, so the next ones show
 let slides = false; function rows() { if (slides) return; slides = true; document.addEventListener('click', e => { const b = e.target.closest?.('button'); for (let r = b?.parentElement, i = 0; r && i < 3; r = r.parentElement, i++) if (r.scrollWidth > r.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(r).overflowX)) { const q = b.getBoundingClientRect(), w = r.getBoundingClientRect(); r.scrollBy({ left: q.left + q.width / 2 - w.left - w.width / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; } }); }
 export function hands(ctl, cam, { max = 3, say = true } = {}) { rows();
   const el = ctl.domElement, coarse = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches; ctl.enableZoom = false; ctl.enablePan = false; el.style.touchAction = 'pan-y'; if (!el.hasAttribute('tabindex')) el.tabIndex = 0; if (!el.hasAttribute('aria-label')) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', '3D picture. Arrow keys turn it, plus and minus zoom.'); }
-  let want = 1, run = 0, pinch = 0, tap = 0, tx = 0, ty = 0, note = null; const put = z => { cam.zoom = z; cam.updateProjectionMatrix(); }, lim = z => Math.max(1, Math.min(max, z));
+  let want = 1, run = 0, pinch = 0, tap = 0, tx = 0, ty = 0, note = null, mark = () => {}; const put = z => { cam.zoom = z; cam.updateProjectionMatrix(); mark(); }, lim = z => Math.max(1, Math.min(max, z));
   const ease = () => { run = 0; const d = want - cam.zoom; if (calm || Math.abs(d) < .004) return put(want); put(cam.zoom + d * .18); run = requestAnimationFrame(ease); }, to = z => { want = lim(z); run ||= requestAnimationFrame(ease); }, now = z => { cancelAnimationFrame(run); run = 0; put(want = lim(z)); };
   const gone = () => { if (note) { const n = note; note = null; n.style.opacity = 0; setTimeout(() => n.remove(), 400); } say = false; };
   const gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); let z0 = 1;
@@ -174,6 +188,7 @@ export function hands(ctl, cam, { max = 3, say = true } = {}) { rows();
   ctl.addEventListener('start', gone);
   if (say) new IntersectionObserver((L, io) => { if (!L[0].isIntersecting || !say) return; io.disconnect(); const p = el.parentElement; if (!p) return; note = document.createElement('div'); note.setAttribute('aria-hidden', 'true'); note.textContent = coarse ? 'Drag to turn, two fingers to zoom' : `Drag to turn, ${/Mac/.test(navigator.platform) ? '\u2318' : 'Ctrl'} + scroll to zoom`;
     note.style.cssText = 'position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;white-space:nowrap;background:rgba(16,22,24,.78);color:#fff;font:500 14px/1.2 system-ui,sans-serif;padding:9px 15px;border-radius:99px;opacity:0;transition:opacity .4s'; if (getComputedStyle(p).position === 'static') p.style.position = 'relative'; { const q = el.getBoundingClientRect(), w = p.getBoundingClientRect(); note.style.left = q.left + q.width / 2 - w.left - p.clientLeft + 'px'; note.style.top = q.top + q.height / 2 - w.top - p.clientTop + 'px'; } p.append(note); requestAnimationFrame(() => { if (note) note.style.opacity = 1; }); setTimeout(gone, 4200); }, { threshold: .6 }).observe(el);
+  mark = zoomers(el, () => cam.zoom, max, k => { gone(); to(want * k); });
   const most = ctl.maxPolarAngle;
   return { reset() { to(1); ctl.maxPolarAngle = most; }, low(a) { ctl.maxPolarAngle = Math.max(a, Math.min(ctl.maxPolarAngle, ctl.getPolarAngle())); }, get zoom() { return cam.zoom; } };
 }

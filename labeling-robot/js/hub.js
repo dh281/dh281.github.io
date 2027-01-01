@@ -25,7 +25,7 @@ export async function buildHub(scene, { small, tint }) {
   /* signs */
   const put = (m, x, y, z, ry = 0, p = scene) => { m.position.set(x, y, z); m.rotation.y = ry; p.add(m); return m; }, F = '"Arial Narrow","Avenir Next Condensed","Roboto Condensed",Arial,sans-serif';
   const plate = (a, bg, ink) => (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = ink; x.textBaseline = 'middle'; x.textAlign = 'center'; x.font = `700 ${h * .62}px ${F}`; x.fillText(a, w / 2, h * .54, w * .9); };
-  for (const S of SLIDES) put(new THREE.Mesh(new THREE.PlaneGeometry(.58, .377), new THREE.MeshBasicMaterial({ map: TX.sortLabel(S.code), color: '#d8d4ca' })), S.x, 2.22, -1.083);
+  for (const S of SLIDES) put(new THREE.Mesh(new THREE.PlaneGeometry(.58, .377), K.cut(new THREE.MeshBasicMaterial({ map: TX.sortLabel(S.code), color: '#d8d4ca' }))), S.x, 2.22, -1.083);
   const danger = (x, w, h) => { x.fillStyle = '#f2bd1d'; x.fillRect(0, 0, w, h); x.fillStyle = '#17191c'; x.fillRect(0, h * .62, w, h * .38); x.beginPath(); x.moveTo(w / 2, h * .07); x.lineTo(w * .78, h * .55); x.lineTo(w * .22, h * .55); x.closePath(); x.fill(); x.textAlign = 'center'; x.fillStyle = '#f2bd1d'; x.font = `800 ${h * .34}px ${F}`; x.fillText('!', w / 2, h * .515); x.fillStyle = '#fff'; x.font = `700 ${h * .13}px ${F}`; x.fillText('ROBOT AREA', w / 2, h * .79, w * .9); x.font = `500 ${h * .09}px ${F}`; x.fillText('Starts without warning', w / 2, h * .91, w * .92); };
   put(K.sticker(.24, .31, danger), 1.5, 1.48, -2.232); put(K.sticker(.24, .31, danger), -1.468, 1.48, -1.5, PI / 2);
   for (let i = 0; i < 6; i++) put(K.sticker(.62, .30, plate('DOCK ' + (i + 1), '#1c2527', '#fff'), { px: 300 }), -13.6 + i * 4, 3.75, -14.75);
