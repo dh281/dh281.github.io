@@ -18,7 +18,7 @@ export class Stage {
     this.note = document.createElement('p'); this.note.textContent = 'Opening the hall…'; Object.assign(this.note.style, { position: 'absolute', right: '8%', top: '46%', margin: 0, fontWeight: 600 }); el.append(this.note);
     const s = this.s = new T.Scene(); s.background = C('#e9f3fb').multiplyScalar(1.5);
     const sun = this.sun = new T.DirectionalLight('#ffeed8', 1.7); sun.position.set(6, 24, 9); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -23, right: 23, top: 14, bottom: -19, near: 5, far: 50 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .025; sun.shadow.radius = 3; s.add(sun);
-    this.cam = new T.PerspectiveCamera(40, 1, .3, 90); const o = this.ctl = new OrbitControls(this.cam, r.domElement); Object.assign(o, { enableZoom: false, enablePan: false, enableDamping: true, minPolarAngle: .1, maxPolarAngle: 1.5 }); o.addEventListener('start', () => { this.fly = null; this.hands = true; });
+    this.cam = new T.PerspectiveCamera(40, 1, .3, 90); const o = this.ctl = new OrbitControls(this.cam, r.domElement); Object.assign(o, { enableZoom: false, enablePan: false, enableDamping: true, minPolarAngle: .1, maxPolarAngle: 1.5 }); o.addEventListener('start', () => { this.fly = null; this.hands = true; }); this.hand = K.hands(o, this.cam, { max: 4 });
     this.fin = K.finish(r, s, this.cam, { glow: .16 }); this.o = new T.Object3D(); new ResizeObserver(() => this.size()).observe(el); this.size(); this.pick();
   }
   async load() {
@@ -35,7 +35,7 @@ export class Stage {
   }
   size() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; const p = Math.min(1.75, devicePixelRatio) * this.q; this.r.setPixelRatio(p); this.r.setSize(w, h); this.fin.size(w, h, p); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (this.view !== 'ride' && !this.hands) this.go(this.view, true); }
   go(v, now) {
-    this.view = v; this.hands = false; this.ctl.enabled = v !== 'ride'; const c = this.cam, a = c.aspect, top = v === 'top'; c.near = top ? 34 : .3; c.far = top ? 60 : 90; c.fov = v === 'ride' ? 52 : 40; c.updateProjectionMatrix(); if (v === 'ride') return;
+    this.view = v; this.hands = false; this.hand.reset(); this.ctl.enabled = v !== 'ride'; const c = this.cam, a = c.aspect, top = v === 'top'; c.near = top ? 34 : .3; c.far = top ? 60 : 90; c.fov = v === 'ride' ? 52 : 40; c.updateProjectionMatrix(); if (v === 'ride') return;
     const [p, l, half] = VIEWS[v], L = V(...l), d = V(...p).sub(L), n = d.length(), wide = 2 * Math.atan(half / (n * a)) * 180 / PI; // a narrow window gets a wider lens, so the camera stays inside the hall
     if (top) d.multiplyScalar(Math.max(1, wide / 40 * 1.04)); else c.fov = Math.min(64, Math.max(40, wide)); if (top) { c.near = d.length() - 5.2; c.far = d.length() + 25; } c.updateProjectionMatrix();
     if (v === 'floor' && a > 1.3) L.x -= 2.2; this.fly = { p: L.clone().add(d), t: L }; if (now || this.still || top || this.was === 'top') { c.position.copy(this.fly.p); this.ctl.target.copy(L); this.ctl.update(); this.fly = null; } this.was = v;
@@ -71,7 +71,7 @@ export class Stage {
     // a slow computer gets fewer pixels, not a slow picture
     if (dt > 0) { this.avg = (this.avg || .016) * .95 + dt * .05; this.cnt = (this.cnt || 0) + 1; if (this.cnt > 60 && this.avg > .034 && this.q > .5) { this.q = Math.max(.5, this.q * .82); this.cnt = 0; this.avg = .016; this.size(); } }
     this.r.shadowMap.autoUpdate = false; if ((this.count = (this.count || 0) + 1) % 2) this.r.shadowMap.needsUpdate = true; // shadows every second picture are enough
-    const l = this.fin.lens; l.focus = this.view === 'top' ? 999 : this.view === 'ride' ? 9 : this.cam.position.distanceTo(this.ctl.target) * (this.view === 'floor' ? 1.25 : 1); if (this.view === 'top') this.hall.noMirror(); else this.hall.mirror(this.s, this.cam, this.hide, .5); this.fin.render();
+    const l = this.fin.lens; l.focus = this.view === 'top' ? 999 : this.view === 'ride' ? 9 : this.cam.position.distanceTo(this.ctl.target) * (this.view === 'floor' ? 1.25 : 1); K.clear(this.cam, this.ctl.target, { floor: 15, cell: 4.6, wrap: 3, dock: 4.4 }[this.view]); if (this.view === 'top') this.hall.noMirror(); else this.hall.mirror(this.s, this.cam, this.hide, .5); this.fin.render();
   }
   camera(dt) {
     const c = this.cam; this.look ||= V(0, 0, 0); this.tmp ||= V(0, 0, 0);

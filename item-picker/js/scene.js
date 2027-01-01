@@ -68,7 +68,7 @@ export class View {
     const S = this.scene = new T.Scene(); S.background = new T.Color('#e9f3fb').multiplyScalar(1.7);
     this.cam = new T.PerspectiveCamera(33, 1, 0.08, 60); this.ctl = new OrbitControls(this.cam, canvas);
     Object.assign(this.ctl, { enableDamping: true, dampingFactor: 0.08, minDistance: 0.4, maxDistance: 9, minPolarAngle: 0.25, maxPolarAngle: 1.5, minAzimuthAngle: -1.25, maxAzimuthAngle: 1.25, enablePan: false, enableZoom: false });
-    canvas.style.touchAction = 'pan-y'; this.ctl.addEventListener('start', () => { this.goal = null; this.follow = false; });
+    this.hand = K.hands(this.ctl, this.cam, { max: 2.5 }); this.ctl.addEventListener('start', () => { this.goal = null; this.follow = false; });
     const sun = new T.DirectionalLight('#ffeed8', 2.1); sun.position.set(0.9, 5.2, 2.9); sun.target.position.set(-0.1, 0.8, -0.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
     Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 2.2, bottom: -2.2, near: 1, far: 9 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.006; sun.shadow.radius = 4; S.add(sun, sun.target);
     this.flash = new T.PointLight('#eaf4ff', 0, 1.6, 1.6); this.flash.position.set(-0.42, 1.8, -0.07); S.add(this.flash);
@@ -188,7 +188,7 @@ export class View {
   /* ----- camera ----- */
   setView(name, now) {
     const P = { cell: [[0.62, 2.12, 3.3], [0.02, 1.08, -0.3]], hall: [[-2.9, 3.0, 6.0], [0.25, 1.05, -1.7]], bin: [[-0.42, 1.52, 0.60], [-0.42, 0.79, 0.07]], readers: [[0.44, 1.38, 1.10], [0, 1.0, 0.24]], sorted: [[0.48, 1.56, 0.70], [0.42, 0.80, 0.06]] };
-    this.follow = name === 'tool'; this.name = name; if (this.follow) { this.goal = null; return; }
+    this.follow = name === 'tool'; this.name = name; this.hand.reset(); if (this.follow) { this.goal = null; return; }
     const k = name === 'cell' || name === 'hall' ? Math.max(1, 1.35 / (this.free || 1.4)) : Math.max(1, 0.95 / (this.free || 1)), t = V(P[name][1]), p = V(P[name][0]).sub(t).multiplyScalar(k).add(t); p.z = Math.min(p.z, 8.6);
     this.goal = { p, t }; if (now) { this.cam.position.copy(p); this.ctl.target.copy(t); this.goal = null; this.ctl.update(); }
   }
@@ -216,6 +216,7 @@ export class View {
     if (this.follow) { const p = cell.pose.p, t = new T.Vector3(p[0], p[2] + UP + 0.05, -p[1]), k = 1 - Math.exp(-dt * 4); this.ctl.target.lerp(t, k); this.cam.position.lerp(t.clone().add(new T.Vector3(0.30, 0.34, 0.80)), k); }
     else if (this.goal) { const k = 1 - Math.exp(-dt * 4.5); this.cam.position.lerp(this.goal.p, k); this.ctl.target.lerp(this.goal.t, k); if (this.cam.position.distanceTo(this.goal.p) < 0.003) this.goal = null; }
     this.ctl.update(); this.fin.lens.focus = Math.max(0.55, this.cam.position.distanceTo(this.ctl.target)) * (this.name === 'cell' || this.name === 'hall' ? 1.25 : 1);
+    K.clear(this.cam, this.ctl.target, { cell: 1.1, hall: 3.6, bin: 0.74, readers: 0.7, sorted: 0.74, tool: 0.5 }[this.name], this.name === 'cell' || this.name === 'hall' ? 0.25 : 0.05);   // what stands in front of the cell fades out
     this.hall.mirror(this.scene, this.cam, [...this.pads, ...this.meshes.values()], 0.45); this.fin.render();
     // a slower computer gets fewer picture points
     if (this.locked || dt <= 0) return; this.avg = (this.avg || 0.016) * 0.95 + dt * 0.05; this.cnt = (this.cnt || 0) + 1; if (this.cnt > 70 && this.avg > 0.030 && this.q > 0.45) { this.q = Math.max(0.45, this.q * 0.82); this.cnt = 0; this.avg = 0.016; this.resize(...this.size); }

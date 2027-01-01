@@ -19,6 +19,7 @@ export async function createScene(host, { small, calm }) {
   const cam = new THREE.PerspectiveCamera(36, 1, 0.08, 60);
   const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true; ctl.enableZoom = false; ctl.enablePan = false; ctl.maxPolarAngle = 1.5; ctl.minPolarAngle = 0.15; ctl.minAzimuthAngle = -1.5; ctl.maxAzimuthAngle = 1.5;
   renderer.domElement.style.touchAction = 'pan-y';
+  const hand = K.hands(ctl, cam); let keep = 3;      // keep: metres around the point we look at that never fade
   const Y = '#d9a21c', W = '#d5d8d6', lines = [[.3, 1.72, 6.6, .04, Y], [0, 2.55, 16, .045, W], [-3, 5.6, 13, .045, W], [.3, -2.72, 2.6, .04, Y], [-12.4, -2.0, 5, .04, Y], [7.9, -3.5, .9, .04, Y]];
   const [hall, rob, tool, rotor, roll] = await Promise.all([K.hall(renderer, 'scene-labeling', { lines, tint: TINT, eye: [.2, 1.9, .9], shade: [13, 6, 1.6, -.4] }), K.robot('U', TINT), K.model('labeling', 'ltool', TINT), K.model('labeling', 'lrotor', TINT), K.model('labeling', 'lroll', { carton: '#b98a58' })]);
   const hub = await buildHub(scene, { small, tint: TINT });
@@ -110,10 +111,11 @@ export async function createScene(host, { small, calm }) {
 
   /* views */
   const shots = { cell: [[1.5, 2.55, 4.2], [.12, 1.22, -.7]], sort: [[2.1, 2.95, 3.5], [4.6, .92, -.75]], top: [[0, 5.8, .4], [0, .8, -.35]], hub: [[-3.5, 4.3, 7.2], [1.7, 1.55, -3.4]], printer: [[1.28, 1.72, -.18], [.50, 1.32, -1.22]], tool: null };
+  const KEEP = { cell: 2.2, sort: 2.4, top: 3.2, hub: 7, printer: .7 };
   let view = 'cell', glide = 1, slow = 1.1; const from = [new THREE.Vector3(), new THREE.Vector3()], to = [new THREE.Vector3(), new THREE.Vector3()];
   function setView(n, now) {
-    view = n; if (n === 'tool') { ctl.enabled = false; return; } ctl.enabled = true; const [a, b] = shots[n], k = cam.aspect < 1.25 ? Math.min(1.75, 1.25 / cam.aspect + .12) : 1;
-    to[1].set(...b); to[0].set(...a).sub(to[1]).multiplyScalar(n === 'printer' ? Math.min(k, 1.3) : k).add(to[1]); to[0].z = Math.min(to[0].z, 8.6); to[0].y = Math.min(to[0].y, 6.2); from[0].copy(cam.position); from[1].copy(ctl.target); glide = 0; slow = 1.4; if (now) { glide = 1; cam.position.copy(to[0]); ctl.target.copy(to[1]); }
+    view = n; hand.reset(); if (n === 'tool') { ctl.enabled = false; return; } ctl.enabled = true; const [a, b] = shots[n], k = cam.aspect < 1.25 ? Math.min(1.75, 1.25 / cam.aspect + .12) : 1;
+    keep = KEEP[n]; to[1].set(...b); to[0].set(...a).sub(to[1]).multiplyScalar(n === 'printer' ? Math.min(k, 1.3) : k).add(to[1]); to[0].z = Math.min(to[0].z, 8.6); to[0].y = Math.min(to[0].y, 6.2); from[0].copy(cam.position); from[1].copy(ctl.target); glide = 0; slow = 1.4; if (now) { glide = 1; cam.position.copy(to[0]); ctl.target.copy(to[1]); }
   }
   ctl.addEventListener('start', () => { glide = 1; });
   const film = K.finish(renderer, scene, cam, { glow: .16, samples: small ? 2 : 4 }); let points = small ? .85 : 1;
@@ -169,6 +171,7 @@ export async function createScene(host, { small, calm }) {
     if (view === 'tool') { const y = tp.y + UP; a.set(tp.x + .75, y + .5, tp.z + 1.05); const f = 1 - Math.exp(-realDt * 3.2); cam.position.lerp(a, f); ctl.target.lerp(a.set(tp.x, y, tp.z), 1 - Math.exp(-realDt * 6)); cam.lookAt(ctl.target); }
     else { if (glide < 1) { glide = Math.min(1, glide + realDt / slow); const e = glide * glide * (3 - 2 * glide); cam.position.lerpVectors(from[0], to[0], e); ctl.target.lerpVectors(from[1], to[1], e); } ctl.update(); }
     film.lens.focus = Math.max(.6, cam.position.distanceTo(ctl.target)) * (view === 'tool' || view === 'printer' ? 1 : 1.3);
+    K.clear(cam, ctl.target, view === 'tool' ? 1e9 : keep, view === 'hub' ? .12 : .35);
     hall.mirror(scene, cam, small ? [...pads, ...hub.goods] : pads, small ? .35 : .45); film.render();
     const back = scene.background; scene.background = null; renderer.autoClear = renderer.shadowMap.autoUpdate = false; cam.layers.set(1); renderer.render(scene, cam); cam.layers.set(0); renderer.autoClear = renderer.shadowMap.autoUpdate = true; scene.background = back;
   }

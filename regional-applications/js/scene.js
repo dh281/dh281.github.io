@@ -8,7 +8,7 @@ import { plant } from './plant.js';
 import { tcp, PCB, W, H } from './projects.js';
 import { weldCell } from './weldcell.js';
 import { assemblyCell, electronicsCell, tendingCell } from './cells.js';
-import { finish } from '../kit/kit.js';
+import { finish, clear, hands } from '../kit/kit.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI, INK = '#23262b', CLAY = '#f6f3ec', STEEL = '#aeb4ba';
 const M = (color, rough = .55, metal = 0, o = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...o });
 const mats = { clay: M(CLAY, .5), ink: M(INK, .6), steel: M(STEEL, .32, .75), dark: M('#4a4f57', .5, .3), belt: M('#33373d', .85), light: M('#dcdcd6', .6), brass: M('#d9a441', .3, .7), cast: M('#8d959d', .6, .45), glass: M('#bfe3ee', .1, 0, { transparent: true, opacity: .28 }) };
@@ -161,14 +161,14 @@ export class Stage {
     this.scene = new T.Scene(); const pm = new T.PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; this.scene.environmentIntensity = .62;
     const sun = this.sun = new T.DirectionalLight('#fff6e8', 2.3); sun.position.set(2.4, 5, 3); sun.target.position.set(.6, .5, 0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -3.6, right: 3.6, top: 3.6, bottom: -3.6, near: .5, far: 14 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 5; this.scene.add(sun, sun.target);
     this.scene.add(this.hemi = new T.HemisphereLight('#eef4f8', '#7d776c', .32));
-    this.cam = new T.PerspectiveCamera(33, 1, .1, 60); const o = this.ctl = new OrbitControls(this.cam, r.domElement); o.enableZoom = false; o.enablePan = false; o.enableDamping = true; o.maxPolarAngle = 1.5; o.minAzimuthAngle = -.1; o.maxAzimuthAngle = 1.75; o.minPolarAngle = .35; r.domElement.style.touchAction = 'pan-y';
+    this.cam = new T.PerspectiveCamera(33, 1, .1, 60); const o = this.ctl = new OrbitControls(this.cam, r.domElement); o.enableZoom = false; o.enablePan = false; o.enableDamping = true; o.maxPolarAngle = 1.5; o.minAzimuthAngle = -.1; o.maxAzimuthAngle = 1.75; o.minPolarAngle = .35; this.hand = hands(o, this.cam);
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.25, 'rgba(255,240,215,.7)'); g.addColorStop(1, 'rgba(255,200,140,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); this.glowMap = new T.CanvasTexture(c);
     this.plainEnv = this.scene.environment; this.fin = finish(r, this.scene, this.cam); this.q = 1; this.ro = new ResizeObserver(() => this.size()); this.ro.observe(el);
   }
   size() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; const p = Math.min(devicePixelRatio, 2) * (this.kit ? this.q : 1); this.r.setPixelRatio(p); this.r.setSize(w, h, false); if (this.kit) this.fin.size(w, h, p); this.cam.aspect = w / h; this.frame(); }
   track(objs) { return tracks(this.st0, objs); }
   /** flies to one of the close-up views of the cell */
-  go(i) { const a = this.cell?.views?.[i]; if (!a) return; const p = this.cam.position.clone(), l = this.ctl.target.clone(); Object.assign(this.cell, { cam: a[1], look: a[2], fit: a[3] }); this.near = i > 0; this.frame(true); this.fly = { p, l, q: this.cam.position.clone(), m: this.ctl.target.clone(), t: 0 }; this.cam.position.copy(p); this.ctl.target.copy(l); this.ctl.enabled = false; }
+  go(i) { const a = this.cell?.views?.[i]; if (!a) return; const p = this.cam.position.clone(), l = this.ctl.target.clone(); Object.assign(this.cell, { cam: a[1], look: a[2], fit: a[3] }); this.near = i > 0; this.hand.reset(); this.frame(true); this.fly = { p, l, q: this.cam.position.clone(), m: this.ctl.target.clone(), t: 0 }; this.cam.position.copy(p); this.ctl.target.copy(l); this.ctl.enabled = false; }
   move(d) { const f = this.fly; if (!f) return; f.t = Math.min(1, f.t + d / 1.1); const u = f.t * f.t * (3 - 2 * f.t); this.cam.position.lerpVectors(f.p, f.q, u); this.ctl.target.lerpVectors(f.l, f.m, u); if (f.t >= 1) { this.fly = null; this.ctl.enabled = true; } }
   frame(reset) { const C = this.cell; if (!C) return; this.fly = null; this.ctl.enabled = true; const L = V(...C.look), dir = reset || !this.dir ? V(...C.cam).sub(L).normalize() : this.cam.position.clone().sub(this.ctl.target).normalize(), f = Math.tan(this.cam.fov * PI / 360), fit = C.fit * (this.reach ? 1.28 : 1), d = Math.max(fit * .72 / f, fit / (f * this.cam.aspect)); this.dir = dir; this.ctl.target.copy(L); this.cam.position.copy(L).addScaledVector(dir, d); this.cam.updateProjectionMatrix(); this.ctl.update(); }
   load(P, cfg, st, color, reset) {
@@ -193,7 +193,7 @@ export class Stage {
   lightKit(k) { this.scene.add(k.root); this.hall = null; this.scene.fog = null; this.scene.background = new T.Color('#e9f3fb').multiplyScalar(1.7); this.scene.environment = k.hall.env; this.scene.environmentIntensity = 1.0; this.hemi.intensity = 0; this.sun.position.set(...k.sun); this.sun.color.set('#ffe9cf'); this.sun.intensity = 1.9; this.r.toneMapping = T.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.05; }
   view(reach) { const ch = this.reach !== reach; this.reach = reach; if (this.env) this.env.visible = this.dots.visible = !!reach; if (ch) this.frame(); }
   film(now) { const w = performance.now(); this.move(Math.min(.05, (w - (this.clk || w)) / 1000)); this.clk = w; this.fin.lens.focus = this.cam.position.distanceTo(this.ctl.target); // mirror floor, picture, glow. Lowers the resolution when the computer is too slow for it
-    this.kit.hall.mirror(this.scene, this.cam, [this.env, this.dots, ...this.kit.hide()], .5); this.fin.render();
+    clear(this.cam, this.ctl.target, this.reach ? 1e9 : this.cell.fit * 1.1); this.kit.hall.mirror(this.scene, this.cam, [this.env, this.dots, ...this.kit.hide()], .5); this.fin.render();
     const d = now - (this.was || now); this.was = now; if (d > 0 && d < .25) { this.avg = (this.avg || .016) * .95 + d * .05; this.cnt = (this.cnt || 0) + 1; if (this.cnt > 50 && this.avg > .030 && this.q > .5) { this.q = Math.max(.5, this.q * .82); this.cnt = 0; this.avg = .016; const p = this.cam.position.clone(); this.size(); this.cam.position.copy(p); } }
   }
   draw(t, now = 0) {

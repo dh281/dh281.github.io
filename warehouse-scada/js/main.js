@@ -45,6 +45,11 @@
   const cv = $('plant'), plant = new SC.Plant(cv); let drag = null;
   cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, m: 0, t: e.pointerType }; }); cv.addEventListener('pointermove', e => { if (!drag || blind()) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; if (drag.m > 6) plant.pan(dx, drag.t === 'touch' ? 0 : dy); });
   addEventListener('pointerup', e => { if (drag && drag.m <= 6 && e.target === cv && R) { const r = cv.getBoundingClientRect(), q = plant.hit(e.clientX - r.left, e.clientY - r.top); pick(q ? q.id : null); paint(true); } drag = null; }); addEventListener('pointercancel', () => { drag = null; });
+  // two fingers zoom the plant, one finger still scrolls the page up and down
+  let pinch = 0; const gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  cv.addEventListener('touchstart', e => { if (e.touches.length === 2) { e.preventDefault(); pinch = gap(e); } }, { passive: false });
+  cv.addEventListener('touchmove', e => { if (e.touches.length !== 2) return; e.preventDefault(); drag = null; if (!pinch || blind()) return; const g = gap(e); plant.zoom(pinch / g); plant.cam.w = plant.goal.w; pinch = g; }, { passive: false });
+  cv.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = 0; }); cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); if (!blind()) plant.zoom(Math.exp(e.deltaY * (Math.abs(e.deltaY) > 40 ? .0022 : .011))); }, { passive: false });
   document.querySelector('.zoom').addEventListener('click', e => { const z = e.target.dataset.z; if (z === 'in') plant.zoom(.62); if (z === 'out') plant.zoom(1.6); if (z === 'all') { pick(null); plant.home(); paint(true); } });
   $('v-trends').addEventListener('pointermove', e => { if (e.target.tagName !== 'CANVAS') return; const r = e.target.getBoundingClientRect(); hover = (e.clientX - r.left) / r.width; paint(); }); $('v-trends').addEventListener('pointerleave', () => { hover = null; });
   new ResizeObserver(() => { if (tab !== 'plant' || (R && blind())) return; const p = plant.phone; plant.size(); if (!sel || p !== plant.phone) plant.home(); }).observe(cv);
