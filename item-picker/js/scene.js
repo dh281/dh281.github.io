@@ -105,7 +105,7 @@ export class View {
     for (const s of [-1, 1]) put(K.sticker(0.22, 0.29, danger), s * 1.09, 1.4, -1.36, -s * PI / 2);
     put(K.sticker(0.15, 0.034, (x, w, h) => { x.fillStyle = '#23272c'; font(x, h * 0.86, 800); x.textAlign = 'center'; x.fillText('PICK 1', w / 2, h * 0.82, w); }, { px: 3000 }), 0.215, 0, 0.0665, 0, rob.parts[1]);
     this.scr = document.createElement('canvas'); this.scr.width = 800; this.scr.height = 440; this.scrTex = new T.CanvasTexture(this.scr); this.scrTex.colorSpace = T.SRGBColorSpace; this.scrTex.anisotropy = 8; const sm2 = new T.MeshBasicMaterial({ map: this.scrTex, color: new T.Color(1.15, 1.15, 1.15) }), scr = () => new T.Mesh(new T.PlaneGeometry(0.4, 0.22), sm2);
-    const stand = new T.Group(), tilt = new T.Group(); stand.position.set(-1.66, 0, -0.04); stand.rotation.y = -PI / 2 + 0.30; tilt.position.set(0.02, 1.17, 0); tilt.rotation.z = 0.25; stand.add(tilt); S.add(stand); put(scr(), 0.0505, 0.035, 0, PI / 2, tilt); const c = scr(); c.scale.set(0.9, 1.09, 1); put(c, 1.68 + 0.064, 1.4725, -1.12 + 0.285);
+    const stand = new T.Group(), tilt = new T.Group(); stand.position.set(-1.66, 0, -0.04); stand.rotation.y = -PI / 2 + 0.30; tilt.position.set(0.02, 1.17, 0); tilt.rotation.z = 0.25; stand.add(tilt); S.add(stand); put(scr(), 0.0505, 0.035, 0, PI / 2, tilt); const c = scr(); c.scale.set(0.9, 1.09, 1); put(c, 1.68 + 0.064, 1.4725, -1.12 + 0.285); this.sides = [[stand, -1], [c, 1]];
     // robots on the tote store, mobile robots in the aisles, the operator
     this.shut = [[-5, 1], [-1, 5], [2, 2], [5, 6]].map(([k, j], i) => { const g = sh.clone(); S.add(g); return { g, k, j, to: [k, j], wait: 0.6 + i * 0.7 }; });
     this.cars = [[-4.4, -4, 1], [4.4, -9, 1]].map(([x, z, d]) => { const g = amr.clone(); g.position.set(x, 0, z); S.add(g); return { g, d, turn: 0 }; });
@@ -216,7 +216,8 @@ export class View {
     if (this.follow) { const p = cell.pose.p, t = new T.Vector3(p[0], p[2] + UP + 0.05, -p[1]), k = 1 - Math.exp(-dt * 4); this.ctl.target.lerp(t, k); this.cam.position.lerp(t.clone().add(new T.Vector3(0.30, 0.34, 0.80)), k); }
     else if (this.goal) { const k = 1 - Math.exp(-dt * 4.5); this.cam.position.lerp(this.goal.p, k); this.ctl.target.lerp(this.goal.t, k); if (this.cam.position.distanceTo(this.goal.p) < 0.003) this.goal = null; }
     this.ctl.update(); this.fin.lens.focus = Math.max(0.55, this.cam.position.distanceTo(this.ctl.target)) * (this.name === 'cell' || this.name === 'hall' ? 1.25 : 1);
-    K.clear(this.cam, this.ctl.target, { cell: 1.1, hall: 3.6, bin: 0.74, readers: 0.7, sorted: 0.74, tool: 0.5 }[this.name], this.name === 'cell' || this.name === 'hall' ? 0.25 : 0.05);   // what stands in front of the cell fades out
+    K.clear(this.cam, this.ctl.target, { cell: 1.1, hall: 3.6, bin: 0.74, readers: 0.7, sorted: 0.74, tool: 0.5 }[this.name], this.name === 'cell' || this.name === 'hall' ? 0.25 : 0.05, this.name === 'cell' ? 0.74 : 0);   // what stands in front of the cell fades out
+    { const d = this.cam.position.x - this.ctl.target.x, far = Math.hypot(d, this.cam.position.z - this.ctl.target.z); for (const [o, s] of this.sides) o.visible = this.name !== 'cell' || s * d < 0.55 * far; }   // the screen goes with the post it hangs on
     this.hall.mirror(this.scene, this.cam, [...this.pads, ...this.meshes.values()], 0.45); this.fin.render();
     // a slower computer gets fewer picture points
     if (this.locked || dt <= 0) return; this.avg = (this.avg || 0.016) * 0.95 + dt * 0.05; this.cnt = (this.cnt || 0) + 1; if (this.cnt > 70 && this.avg > 0.030 && this.q > 0.45) { this.q = Math.max(0.45, this.q * 0.82); this.cnt = 0; this.avg = 0.016; this.resize(...this.size); }
