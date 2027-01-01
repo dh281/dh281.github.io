@@ -1,10 +1,19 @@
 // Moves the parcels: dock, long belt, singulator, inductions, sorter, chute, box. No drawing.
+// All numbers of G must match blender/thermal.py in the shared 3D kit.
 // Side 0 is written in hall coordinates. Side 1 is the same line turned by half a circle.
-export const G = { z: -9, y0: .95, y1: 2.65, dock: -49, coll: -42.4, xs: -41.4, xa: -39, xb: -27.5, x1: -24.2, w: 2.0, sx: -24.1, nx: 9, nz: 6, cx: .74, cz: .36, al: -15.4, sc: -13.6, lane: -11.6, laneX: [-10.6, -7.4, -4.2], end: -3.2, loop: { L: 17, R: 5, y: 2.6 }, chX: [2.4, 4.4, 6.4, 8.4, 10.4, 12.4, 14.4, 16.4], doors: [-2.9, 0, 2.9] };
+export const G = { z: -9, y0: .95, y1: 2.16, dock: -49, coll: -42.4, xs: -41.4, xa: -39, xb: -27.5, x1: -24.2, w: 2.0, sx: -24.1, nx: 9, nz: 6, cx: .78, cz: .40, al: -15.4, sc: -13.6, lane: -11.6, laneX: [-10.6, -7.4, -4.2], end: -3.2, loop: { L: 17, R: 5, y: 2.10 }, chX: [2.4, 4.4, 6.4, 8.4, 10.4, 12.4, 14.4, 16.4], doors: [-3.6, 0, 3.6] };
 G.sEnd = G.sx + G.nx * G.cx;
 const VB = 1.05, VF = 1.95, VL = 2.0;
 export const beltY = x => x < G.xa ? G.y0 : x < G.xb ? G.y0 + (x - G.xa) / (G.xb - G.xa) * (G.y1 - G.y0) : G.y1;
 export const tilt = x => x > G.xa && x < G.xb ? Math.atan2(G.y1 - G.y0, G.xb - G.xa) : 0;
+/** height and angle of a chute at a distance from the middle of the sorter */
+export const slope = o => { const u = Math.max(0, Math.min(1, (o - .81) / 2.34)); return [2.03 - .97 * (1.45 * u - .45 * u * u), Math.atan(.97 * (1.45 - .9 * u) / 2.34)]; };
+/** the oval of the crossbelt sorter and its carriers */
+export function makeLoop({ L, R, y }, pitch = 1.147) {
+  const len = 4 * L + 2 * Math.PI * R, N = Math.floor(len / pitch), P = len / N, H = Math.PI * R;
+  const path = s => { s = ((s % len) + len) % len; if (s < 2 * L) return [-L + s, -R, 0]; s -= 2 * L; if (s < H) return [L + R * Math.sin(s / R), -R * Math.cos(s / R), s / R]; s -= H; if (s < 2 * L) return [L - s, R, Math.PI]; s -= 2 * L; return [-L - R * Math.sin(s / R), R * Math.cos(s / R), Math.PI + s / R]; };
+  return { L, R, y, len, N, path, cars: Array.from({ length: N }, (_, i) => ({ n: i, s: i * P, p: null, spin: 0, on: 0, held: false })) };
+}
 export class Flow {
   constructor(loop, seed = 5) { this.loop = loop; this.sd = seed; this.sides = [0, 1].map(k => ({ k, crowd: [], dock: [], lanes: [[], [], []], fly: [], next: [0, .6, 1.2], turn: 0, speed: new Float32Array(G.nx * G.nz) })); this.slides = []; this.bad = { cell: 0 }; this.count = 0; for (const c of loop.cars) c.side = -1; }
   rnd() { return (this.sd = (this.sd * 16807) % 2147483647) / 2147483647; }
@@ -43,6 +52,6 @@ export class Flow {
       q.lanes.forEach((L, k) => { for (const p of L) { const [x, z, a] = this.lanePos(k, p.d); w(p, x, G.y1, z, p.yaw - a, 0); } });
       for (const o of q.fly) { const u = o.t / o.T, [x, z] = this.lanePos(o.k, o.d0 + (o.d1 - o.d0) * (u * .35 + u * u * .65)), [cx, cz, h] = C.path(o.c.s), b = Math.max(0, (u - .6) / .4), m = b * b * (3 - 2 * b); f(o.p, (x * s) * (1 - m) + cx * m, G.y1 + .02, (z * s) * (1 - m) + cz * m, yaw - Math.PI / 4 * (1 - m) , 0); } }
     for (const c of C.cars) if (c.p) { const [x, z, h] = C.path(c.s), p = c.p, n = p.z; f(p, x + Math.sin(h) * n, C.y + .005, z - Math.cos(h) * n, p.yaw - h, 0); }
-    for (const o of this.slides) { const s = o.k ? -1 : 1, u = o.u, e = Math.min(1, u * 1.5), z = -C.R + o.side * (.7 + 3.0 * u), a = o.x0 + (o.x + o.r * .5 - o.x0) * e, y = Math.max(.7, C.y - .12 - Math.max(0, u * 3 - .1) * .52 - (u > .86 ? (u - .86) * 4.5 : 0)); f(o.p, a * s, y, z * s, o.p.yaw + (o.k ? Math.PI : 0) + u * o.r * 2, 0, o.side * s * .47 * (u < .86 ? 1 : .4)); }
+    for (const o of this.slides) { const s = o.k ? -1 : 1, u = o.u, e = Math.min(1, u * 1.5), w = .7 + 3.12 * u, z = -C.R + o.side * w, a = o.x0 + (o.x + o.r * .5 - o.x0) * e, fall = Math.max(0, w - 3.17) / .65, [h, g] = slope(w), y = h - fall * fall * .36, on = Math.min(1, Math.max(0, (w - .85) * 5)); f(o.p, a * s, y, z * s, o.p.yaw * (1 - .6 * e) + (o.k ? Math.PI : 0) + u * o.r, 0, o.side * s * g * on * (1 - fall)); }
   }
 }

@@ -33,7 +33,7 @@ window.PROJECT_NOTES = {
 
   tech: {
     title: 'Technical data',
-    lead: 'What the cameras looked at is real. Temperatures and limits are examples from the simulation on this page.',
+    lead: 'What the cameras looked at comes from the real pilot. Temperatures and limits are simulated.',
     parts: [
       { title: 'Five problems and their heat', about: 'What the pilot watched', blocks: [
         { kind: 'table', noSource: true, head: ['Problem', 'What shows', 'Compared with', 'What the mechanic does'], rows: [
