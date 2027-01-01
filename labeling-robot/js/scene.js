@@ -171,6 +171,7 @@ export async function createScene(host, { small, calm }) {
     if (view === 'tool') { const y = tp.y + UP; a.set(tp.x + .75, y + .5, tp.z + 1.05); const f = 1 - Math.exp(-realDt * 3.2); cam.position.lerp(a, f); ctl.target.lerp(a.set(tp.x, y, tp.z), 1 - Math.exp(-realDt * 6)); cam.lookAt(ctl.target); }
     else { if (glide < 1) { glide = Math.min(1, glide + realDt / slow); const e = glide * glide * (3 - 2 * glide); cam.position.lerpVectors(from[0], to[0], e); ctl.target.lerpVectors(from[1], to[1], e); } ctl.update(); }
     film.lens.focus = Math.max(.6, cam.position.distanceTo(ctl.target)) * (view === 'tool' || view === 'printer' ? 1 : 1.3);
+    if (view === 'top') hand.low(.6);
     K.clear(cam, ctl.target, view === 'tool' ? 1e9 : keep, view === 'hub' ? .12 : .35);
     hall.mirror(scene, cam, small ? [...pads, ...hub.goods] : pads, small ? .35 : .45); film.render();
     const back = scene.background; scene.background = null; renderer.autoClear = renderer.shadowMap.autoUpdate = false; cam.layers.set(1); renderer.render(scene, cam); cam.layers.set(0); renderer.autoClear = renderer.shadowMap.autoUpdate = true; scene.background = back;

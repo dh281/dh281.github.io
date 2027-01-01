@@ -71,7 +71,7 @@ export class Stage {
     // a slow computer gets fewer pixels, not a slow picture
     if (dt > 0) { this.avg = (this.avg || .016) * .95 + dt * .05; this.cnt = (this.cnt || 0) + 1; if (this.cnt > 60 && this.avg > .034 && this.q > .5) { this.q = Math.max(.5, this.q * .82); this.cnt = 0; this.avg = .016; this.size(); } }
     this.r.shadowMap.autoUpdate = false; if ((this.count = (this.count || 0) + 1) % 2) this.r.shadowMap.needsUpdate = true; // shadows every second picture are enough
-    const l = this.fin.lens; l.focus = this.view === 'top' ? 999 : this.view === 'ride' ? 9 : this.cam.position.distanceTo(this.ctl.target) * (this.view === 'floor' ? 1.25 : 1); K.clear(this.cam, this.ctl.target, { floor: 15, cell: 4.6, wrap: 3, dock: 4.4 }[this.view]); if (this.view === 'top') this.hall.noMirror(); else this.hall.mirror(this.s, this.cam, this.hide, .5); this.fin.render();
+    const l = this.fin.lens; l.focus = this.view === 'top' ? 999 : this.view === 'ride' ? 9 : this.cam.position.distanceTo(this.ctl.target) * (this.view === 'floor' ? 1.25 : 1); if (this.view === 'top') this.hand.low(.2); K.clear(this.cam, this.ctl.target, { floor: 15, cell: 4.6, wrap: 3, dock: 4.4 }[this.view]); if (this.view === 'top') this.hall.noMirror(); else this.hall.mirror(this.s, this.cam, this.hide, .5); this.fin.render();
   }
   camera(dt) {
     const c = this.cam; this.look ||= V(0, 0, 0); this.tmp ||= V(0, 0, 0);

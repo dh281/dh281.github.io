@@ -216,8 +216,9 @@ export class View {
     if (this.follow) { const p = cell.pose.p, t = new T.Vector3(p[0], p[2] + UP + 0.05, -p[1]), k = 1 - Math.exp(-dt * 4); this.ctl.target.lerp(t, k); this.cam.position.lerp(t.clone().add(new T.Vector3(0.30, 0.34, 0.80)), k); }
     else if (this.goal) { const k = 1 - Math.exp(-dt * 4.5); this.cam.position.lerp(this.goal.p, k); this.ctl.target.lerp(this.goal.t, k); if (this.cam.position.distanceTo(this.goal.p) < 0.003) this.goal = null; }
     this.ctl.update(); this.fin.lens.focus = Math.max(0.55, this.cam.position.distanceTo(this.ctl.target)) * (this.name === 'cell' || this.name === 'hall' ? 1.25 : 1);
-    K.clear(this.cam, this.ctl.target, { cell: 1.1, hall: 3.6, bin: 0.74, readers: 0.7, sorted: 0.74, tool: 0.5 }[this.name], this.name === 'cell' || this.name === 'hall' ? 0.25 : 0.05, this.name === 'cell' ? 0.74 : 0);   // what stands in front of the cell fades out
-    { const d = this.cam.position.x - this.ctl.target.x, far = Math.hypot(d, this.cam.position.z - this.ctl.target.z); for (const [o, s] of this.sides) o.visible = this.name !== 'cell' || s * d < 0.55 * far; }   // the screen goes with the post it hangs on
+    if (this.name === 'bin' || this.name === 'sorted') this.hand.low(.95);
+    K.clear(this.cam, this.ctl.target, { cell: 1.1, hall: 3.6, bin: 0.74, readers: 0.7, sorted: 0.74, tool: 0.5 }[this.name], this.name === 'cell' || this.name === 'hall' ? 0.25 : 0.05, this.name === 'hall' ? 0 : 0.74);   // what stands in front of the cell fades out
+    { const d = this.cam.position.x - this.ctl.target.x, far = Math.hypot(d, this.cam.position.z - this.ctl.target.z); for (const [o, s] of this.sides) o.visible = this.name === 'hall' || s * d < 0.55 * far; }   // the screen goes with the post it hangs on
     this.hall.mirror(this.scene, this.cam, [...this.pads, ...this.meshes.values()], 0.45); this.fin.render();
     // a slower computer gets fewer picture points
     if (this.locked || dt <= 0) return; this.avg = (this.avg || 0.016) * 0.95 + dt * 0.05; this.cnt = (this.cnt || 0) + 1; if (this.cnt > 70 && this.avg > 0.030 && this.q > 0.45) { this.q = Math.max(0.45, this.q * 0.82); this.cnt = 0; this.avg = 0.016; this.resize(...this.size); }
